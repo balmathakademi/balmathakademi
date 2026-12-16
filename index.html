@@ -16,7 +16,7 @@
     <!-- Chart.js (Grafik Altyapısı) -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <link rel="icon" type="image/png" href="logo.jpg">
+   
 
     <style>
         body {
@@ -75,7 +75,9 @@
         }
     </style>
 </head>
+
 <style>
+
 /* Zoom Modalının En Üste Çıkmasını Garanti Eden CSS */
 #image-zoom-modal {
     display: none; /* Başlangıçta gizli */
@@ -92,6 +94,8 @@
     display: flex !important;
 }
 </style>
+
+
 <body class="flex flex-col min-h-screen text-gray-800 relative">
 
     <div id="offline-alert" class="hidden fixed top-0 w-full bg-red-600 text-white text-center py-2 z-[9999] font-bold text-sm shadow-md transition-all">
@@ -107,9 +111,10 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
                 
-                <button type="button" onclick="navigateTo('home')" class="flex items-center cursor-pointer focus:outline-none" title="Ana Sayfa">
-                 <img src="logo1.png" alt="BalMath Akademi" class="h-10 w-auto object-contain">
-             </button>
+                <div class="flex-shrink-0 flex items-center cursor-pointer transform transition hover:scale-105" onclick="navigateTo('home')">
+                    <span class="text-3xl font-extrabold text-[#1A365D] tracking-tight">BalMath</span>
+                    <span class="text-3xl font-light text-blue-600 ml-1">Akademi</span>
+                </div>
 
                 <nav class="hidden md:flex space-x-8">
                     <button onclick="navigateTo('home')" id="nav-home" class="nav-link text-blue-600 font-semibold px-3 py-2 rounded-md transition-colors duration-200 hover:text-blue-700">Ana Sayfa</button>
