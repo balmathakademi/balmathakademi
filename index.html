@@ -2023,9 +2023,11 @@
             appId: "1:530442874380:web:69a2fa3e644b60b2ef4829"
         };
         
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-        const storage = firebase.storage(); 
+       firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
         emailjs.init("0dbj7plv8MULZfLHH"); 
 
         let sysStudents = []; let sysAppointments = []; let sysMessages = []; let sysTeachers = []; 
