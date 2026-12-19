@@ -6581,35 +6581,51 @@ window.lastSelectedBranchStudent = null;
             confirmBtn.innerText = "Randevuyu Kesinleştir";
         }
 
-        function confirmAppointment() {
-            if(!loggedInStudent) { alert("Lütfen giriş yapın."); return; }
-            if(!selectedAptId) return; 
-            
+       function confirmAppointment() {
+            const authUser = auth.currentUser;
+            if (!loggedInStudent || !authUser) {
+                alert("Randevu almak için oturumunuzun açık olması gerekir. Lütfen tekrar giriş yapın.");
+                return;
+            }
+            if (!selectedAptId) return;
+
+            const studentUid = authUser.uid;
             const aptRef = db.collection("appointments").doc(selectedAptId);
-            let confirmBtn = document.getElementById('confirm-appointment-btn');
-            confirmBtn.innerText = "Kontrol Ediliyor..."; confirmBtn.disabled = true;
+            const confirmBtn = document.getElementById('confirm-appointment-btn');
+            confirmBtn.innerText = "Kontrol Ediliyor...";
+            confirmBtn.disabled = true;
 
             db.runTransaction((transaction) => {
                 return transaction.get(aptRef).then((aptDoc) => {
-                    if (!aptDoc.exists) { throw "Randevu silinmiş."; }
+                    if (!aptDoc.exists) throw new Error("Randevu silinmiş veya artık mevcut değil.");
                     const aptData = aptDoc.data();
-                    
-                    if (aptData.booked >= aptData.capacity) { throw "Üzgünüz, siz işlemi yaparken kontenjan doldu."; }
-                    if (aptData.attendees && aptData.attendees.includes(loggedInStudent.id)) { throw "Bu derse zaten kayıtlısınız."; }
-                    
-                    const newBooked = aptData.booked + 1;
-                    let newAttendees = aptData.attendees || [];
-                    newAttendees.push(loggedInStudent.id);
-                    
+
+                    const currentBooked = Number(aptData.booked) || 0;
+                    const capacity = Number(aptData.capacity) || 1;
+                    const currentAttendees = Array.isArray(aptData.attendees) ? aptData.attendees : [];
+
+                    if (currentBooked >= capacity) throw new Error("Üzgünüz, siz işlemi yaparken kontenjan doldu.");
+                    if (currentAttendees.includes(studentUid)) throw new Error("Bu derse zaten kayıtlısınız.");
+
+                    const newBooked = currentBooked + 1;
+                    const newAttendees = [...currentAttendees, studentUid];
+
                     transaction.update(aptRef, { booked: newBooked, attendees: newAttendees });
                 });
-           }).then(() => {
+            }).then(() => {
                 alert("Harika! Randevunuz başarıyla kaydedildi.");
-                switchPanelTab('panel-dashboard'); renderStudentDashboard();
+                resetTimeSelection();
+                switchPanelTab('panel-dashboard');
+                renderStudentDashboard();
             }).catch((err) => {
-                alert(err);
-                confirmBtn.innerText = "Randevuyu Kesinleştir"; confirmBtn.disabled = false;
-                selectDay(null, document.getElementById('selected-date-text').innerText, true); 
+                console.error("Randevu alma hatası:", err);
+                const msg = (err && err.code === 'permission-denied')
+                    ? "Yetki hatası: Firestore 'appointments' güncelleme kuralı bu işleme izin vermiyor."
+                    : (err?.message || err);
+                alert(msg);
+                confirmBtn.innerText = "Randevuyu Kesinleştir";
+                confirmBtn.disabled = false;
+                selectDay(null, document.getElementById('selected-date-text').innerText, true);
             });
         }
 
