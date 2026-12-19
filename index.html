@@ -3456,69 +3456,159 @@ const storage = firebase.storage();
         }
 
         
-        // GÜNCELLENMİŞ: ÖĞRENCİYİ HOCASIYLA BİRLİKTE KAYDETME
-        function addStudent(event) {
+        // YARDIMCI: Admin oturumunu kapatmadan yeni Auth hesabı açmak için ikincil bağlantı
+        function getSecondaryAuth() {
+            const appName = "BalMathSecondaryAuth";
+            const existingApp = firebase.apps.find(app => app.name === appName);
+            const secondaryApp = existingApp || firebase.initializeApp(firebase.app().options, appName);
+            return secondaryApp.auth();
+        }
+
+        // GÜNCELLENMİŞ: ÖĞRENCİYİ FIREBASE AUTH + HOCASIYLA BİRLİKTE KAYDETME
+        async function addStudent(event) {
             event.preventDefault();
             const name = document.getElementById('new-std-name').value.trim();
-const email = document.getElementById('new-std-email').value.trim().toLowerCase();
+            const email = document.getElementById('new-std-email').value.trim().toLowerCase();
             const parentEmail = document.getElementById('new-std-parent-email').value.trim().toLowerCase();
             const studentPhone = document.getElementById('new-std-phone').value.trim();
             const parentPhone = document.getElementById('new-std-parent-phone').value.trim();
-            const grade = document.getElementById('new-std-grade').value; 
+            const grade = document.getElementById('new-std-grade').value;
             const password = document.getElementById('new-std-password').value.trim();
-            const packageType = document.getElementById('new-std-package').value; 
-            
-            const mathTeacherId = document.getElementById('new-std-math-teacher').value; 
-            const coachId = document.getElementById('new-std-coach').value; 
+            const packageType = document.getElementById('new-std-package').value;
+            const mathTeacherId = document.getElementById('new-std-math-teacher').value;
+            const coachId = document.getElementById('new-std-coach').value;
 
-            if(!mathTeacherId && !coachId) { 
-                alert("Uyarı: Öğrenciye en az bir Matematik Hocası veya Eğitim Koçu atamalısınız!"); return; 
+            if (!mathTeacherId && !coachId) {
+                alert("Uyarı: Öğrenciye en az bir Matematik Hocası veya Eğitim Koçu atamalısınız!");
+                return;
             }
-            if (sysStudents.find(s => (s.email || '').toLowerCase() === email)) { alert("Uyarı: Bu e-posta adresiyle kayıt var!"); return; }
+            if (password.length < 6) {
+                alert("Uyarı: Firebase güvenliği için geçici şifre en az 6 karakter olmalıdır!");
+                return;
+            }
+            if (sysStudents.find(s => !s.deleted && (s.email || '').toLowerCase() === email)) {
+                alert("Uyarı: Bu e-posta adresiyle aktif kayıt var!");
+                return;
+            }
 
-            db.collection("students").add({
-                name: name, email: email, parentEmail: parentEmail, 
-                studentPhone: studentPhone, parentPhone: parentPhone,
-                grade: grade, password: password, package: packageType, 
-                mathTeacherId: mathTeacherId,
-                coachId: coachId,             
-                deleted: false, totalQs: 0 ,
-                createdAt: new Date().toISOString(),
-                isFirstLogin: true // YENİ: İlk giriş kontrolcüsü eklendi
-           }).then(() => {
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const origText = submitBtn ? submitBtn.innerText : "";
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.innerText = "Hesap Oluşturuluyor..."; }
+
+            const secondaryAuth = getSecondaryAuth();
+            let createdUser = null;
+
+            try {
+                await secondaryAuth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+                const cred = await secondaryAuth.createUserWithEmailAndPassword(email, password);
+                createdUser = cred.user;
+                const uid = createdUser.uid;
+
+                await db.collection("students").doc(uid).set({
+                    name: name,
+                    email: email,
+                    authUid: uid,
+                    parentEmail: parentEmail,
+                    studentPhone: studentPhone,
+                    parentPhone: parentPhone,
+                    grade: grade,
+                    package: packageType,
+                    mathTeacherId: mathTeacherId,
+                    coachId: coachId,
+                    deleted: false,
+                    totalQs: 0,
+                    createdAt: new Date().toISOString(),
+                    isFirstLogin: true
+                });
+
+                await secondaryAuth.signOut();
+
                 alert(`İşlem Başarılı! ${name} sisteme eklendi ve seçilen eğitmenlere atandı.`);
                 document.getElementById('add-student-form').reset();
                 isFormDirty = false;
                 switchAdminTab('admin-students-list');
-            });
+            } catch (err) {
+                console.error("Öğrenci ekleme hatası:", err);
+                if (createdUser) {
+                    try { await createdUser.delete(); } catch (_) {}
+                }
+                if (err.code === 'auth/email-already-in-use') {
+                    alert("Uyarı: Bu e-posta adresi Firebase Auth üzerinde zaten kayıtlı!");
+                } else if (err.code === 'auth/invalid-email') {
+                    alert("Uyarı: Lütfen geçerli bir e-posta adresi girin.");
+                } else if (err.code === 'auth/weak-password') {
+                    alert("Uyarı: Şifre en az 6 karakter olmalıdır.");
+                } else {
+                    alert("Öğrenci eklenirken bir hata oluştu. Lütfen tekrar deneyin.");
+                }
+            } finally {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = origText; }
+            }
         }
 
 
-// YENİ EKLENEN: ÖĞRETMEN EKLEME MOTORU (TARİH VE SAAT EKLENDİ)
-        function addTeacher(event) {
+// GÜNCELLENMİŞ: ÖĞRETMEN EKLEME MOTORU (FIREBASE AUTH DOĞRULAMALI)
+        async function addTeacher(event) {
             event.preventDefault();
             const name = document.getElementById('new-teacher-name').value.trim();
             const branch = document.getElementById('new-teacher-branch').value.trim();
             const email = document.getElementById('new-teacher-email').value.trim().toLowerCase();
             const password = document.getElementById('new-teacher-password').value.trim();
 
-            if (sysTeachers.find(t => (t.email || '').toLowerCase() === email) || email === CONFIG.adminEmail.toLowerCase()) { 
-                alert("Uyarı: Bu e-posta adresi zaten kullanımda!"); return; 
+            if (password.length < 6) {
+                alert("Uyarı: Firebase güvenliği için geçici şifre en az 6 karakter olmalıdır!");
+                return;
+            }
+            if (sysTeachers.find(t => !t.deleted && (t.email || '').toLowerCase() === email) || email === CONFIG.adminEmail.toLowerCase()) {
+                alert("Uyarı: Bu e-posta adresi zaten kullanımda!");
+                return;
             }
 
-            db.collection("teachers").add({
-                name: name,
-                branch: branch,
-                email: email,
-                password: password,
-                deleted: false,
-                role: 'teacher',
-                isFirstLogin: true,
-                createdAt: new Date().toISOString() // YENİ: Kayıt tarihi ve saati eklendi
-            }).then(() => {
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const origText = submitBtn ? submitBtn.innerText : "";
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.innerText = "Hesap Oluşturuluyor..."; }
+
+            const secondaryAuth = getSecondaryAuth();
+            let createdUser = null;
+
+            try {
+                await secondaryAuth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+                const cred = await secondaryAuth.createUserWithEmailAndPassword(email, password);
+                createdUser = cred.user;
+                const uid = createdUser.uid;
+
+                await db.collection("teachers").doc(uid).set({
+                    name: name,
+                    branch: branch,
+                    email: email,
+                    authUid: uid,
+                    deleted: false,
+                    role: 'teacher',
+                    isFirstLogin: true,
+                    createdAt: new Date().toISOString()
+                });
+
+                await secondaryAuth.signOut();
+
                 alert(`İşlem Başarılı! ${name} hocamız sisteme eklendi.`);
                 document.getElementById('add-teacher-form').reset();
-            });
+            } catch (err) {
+                console.error("Öğretmen ekleme hatası:", err);
+                if (createdUser) {
+                    try { await createdUser.delete(); } catch (_) {}
+                }
+                if (err.code === 'auth/email-already-in-use') {
+                    alert("Uyarı: Bu e-posta adresi Firebase Auth üzerinde zaten kayıtlı!");
+                } else if (err.code === 'auth/invalid-email') {
+                    alert("Uyarı: Lütfen geçerli bir e-posta adresi girin.");
+                } else if (err.code === 'auth/weak-password') {
+                    alert("Uyarı: Şifre en az 6 karakter olmalıdır.");
+                } else {
+                    alert("Öğretmen eklenirken bir hata oluştu. Lütfen tekrar deneyin.");
+                }
+            } finally {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = origText; }
+            }
         }
         // YENİ EKLENEN: SIRALAMA DEĞİŞKENLERİ VE TETİKLEYİCİLERİ
         let currentTeacherSort = 'date-desc';
@@ -3579,7 +3669,10 @@ const email = document.getElementById('new-std-email').value.trim().toLowerCase(
                             </td>
                             <td class="py-4 px-6">
                                 <div class="font-medium text-gray-800 text-sm">📧 ${escapeHtml(t.email)}</div>
-                                <div class="text-xs text-red-500 mt-1 font-mono font-bold">🔑 ${escapeHtml(t.password)}</div>
+<div class="mt-1.5 flex items-center gap-2 flex-wrap">
+    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">🔒 Auth Korumalı</span>
+    <button type="button" onclick="sendPasswordReset('${escapeJsStr(t.email)}')" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer">Şifre Sıfırla</button>
+</div>
                                 <div class="text-[10px] text-gray-400 mt-2 font-medium">📅 Kayıt: ${dateStr}</div>
                             </td>
                             <td class="py-4 px-6 text-right">
@@ -3634,7 +3727,6 @@ const email = document.getElementById('new-std-email').value.trim().toLowerCase(
             document.getElementById('edit-std-subtitle').innerText = `${student.name || ''} • ${student.email || ''}`;
             document.getElementById('edit-std-name').value = student.name || '';
             document.getElementById('edit-std-email').value = student.email || '';
-            document.getElementById('edit-std-password').value = student.password || '';
             document.getElementById('edit-std-phone').value = student.studentPhone || '';
             document.getElementById('edit-std-parent-phone').value = student.parentPhone || '';
             document.getElementById('edit-std-parent-email').value = student.parentEmail || '';
@@ -3670,55 +3762,45 @@ const email = document.getElementById('new-std-email').value.trim().toLowerCase(
             document.getElementById('edit-student-modal')?.classList.add('hidden');
         }
 
-        function saveEditedStudent(event) {
-            event.preventDefault();
-            const id = document.getElementById('edit-std-id').value;
-            const name = document.getElementById('edit-std-name').value.trim();
-            const email = document.getElementById('edit-std-email').value.trim().toLowerCase();
-            const password = document.getElementById('edit-std-password').value.trim();
-            const studentPhone = document.getElementById('edit-std-phone').value.trim();
-            const parentPhone = document.getElementById('edit-std-parent-phone').value.trim();
-            const parentEmail = document.getElementById('edit-std-parent-email').value.trim().toLowerCase();
-            const grade = document.getElementById('edit-std-grade').value;
-            const packageType = document.getElementById('edit-std-package').value;
-            const mathTeacherId = document.getElementById('edit-std-math-teacher').value;
-            const coachId = document.getElementById('edit-std-coach').value;
+       function saveEditedStudent(event) {
+    event.preventDefault();
+    const id = document.getElementById('edit-std-id').value;
+    const name = document.getElementById('edit-std-name').value.trim();
+    const studentPhone = document.getElementById('edit-std-phone').value.trim();
+    const parentPhone = document.getElementById('edit-std-parent-phone').value.trim();
+    const parentEmail = document.getElementById('edit-std-parent-email').value.trim().toLowerCase();
+    const grade = document.getElementById('edit-std-grade').value;
+    const packageType = document.getElementById('edit-std-package').value;
+    const mathTeacherId = document.getElementById('edit-std-math-teacher').value;
+    const coachId = document.getElementById('edit-std-coach').value;
 
-            if (!mathTeacherId && !coachId) {
-                alert("Uyarı: Öğrenciye en az bir Matematik Hocası veya Eğitim Koçu atamalısınız!");
-                return;
-            }
+    if (!mathTeacherId && !coachId) {
+        alert("Uyarı: Öğrenciye en az bir Matematik Hocası veya Eğitim Koçu atamalısınız!");
+        return;
+    }
 
-            const duplicate = sysStudents.find(s => s.id !== id && !s.deleted && (s.email || '').toLowerCase() === email);
-            if (duplicate) {
-                alert("Uyarı: Bu e-posta adresi başka bir öğrenciye kayıtlı!");
-                return;
-            }
+    const btn = document.getElementById('btn-save-edit-std');
+    if (btn) { btn.disabled = true; btn.innerText = "Kaydediliyor..."; }
 
-            const btn = document.getElementById('btn-save-edit-std');
-            if (btn) { btn.disabled = true; btn.innerText = "Kaydediliyor..."; }
-
-            db.collection("students").doc(id).update({
-                name,
-                email,
-                password,
-                studentPhone,
-                parentPhone,
-                parentEmail,
-                grade,
-                package: packageType,
-                mathTeacherId,
-                coachId
-            }).then(() => {
-                alert(`${name} bilgileri başarıyla güncellendi.`);
-                closeEditStudentModal();
-            }).catch(err => {
-                console.error("Öğrenci güncelleme hatası:", err);
-                alert("Güncelleme sırasında bir hata oluştu.");
-            }).finally(() => {
-                if (btn) { btn.disabled = false; btn.innerText = "💾 Değişiklikleri Kaydet"; }
-            });
-        }
+    db.collection("students").doc(id).update({
+        name,
+        studentPhone,
+        parentPhone,
+        parentEmail,
+        grade,
+        package: packageType,
+        mathTeacherId,
+        coachId
+    }).then(() => {
+        alert(`${name} bilgileri başarıyla güncellendi.`);
+        closeEditStudentModal();
+    }).catch(err => {
+        console.error("Öğrenci güncelleme hatası:", err);
+        alert("Güncelleme sırasında bir hata oluştu.");
+    }).finally(() => {
+        if (btn) { btn.disabled = false; btn.innerText = "💾 Değişiklikleri Kaydet"; }
+    });
+}
 
         function upgradeTrialToVip() {
             const id = document.getElementById('edit-std-id').value;
@@ -3976,8 +4058,10 @@ const email = document.getElementById('new-std-email').value.trim().toLowerCase(
                                         ? `<span class="bg-amber-100 text-amber-800 border border-amber-300 px-3 py-1 rounded-lg text-xs font-extrabold block w-max mb-2">⏳ Deneme: ${remDays} gün kaldı</span>`
                                         : `<span class="bg-red-100 text-red-700 border border-red-300 px-3 py-1 rounded-lg text-xs font-extrabold block w-max mb-2">⛔ Deneme Süresi Doldu</span>`;
                                 })() : ''}
-                                <div class="text-xs text-red-500 font-mono font-bold" title="Öğrenci Şifresi">🔑 Şifre: ${escapeHtml(s.password)}</div>
-                            </td>
+<div class="mt-1.5 flex items-center gap-2 flex-wrap">
+    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">🔒 Auth Korumalı</span>
+    <button type="button" onclick="sendPasswordReset('${escapeJsStr(s.email)}')" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer">Şifre Sıfırla</button>
+</div>                            </td>
                            <td class="py-4 px-6 text-right">
     <div class="inline-flex flex-wrap justify-end items-center gap-1.5">
         <button type="button" onclick="sendParentWhatsAppReport('${escapeJsStr(s.id)}')" title="Veliye WhatsApp Gelişim Raporu Gönder" class="bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white font-bold text-xs px-3 py-2 rounded-lg border border-emerald-200 hover:border-emerald-600 shadow-sm transition-colors cursor-pointer">
@@ -4328,82 +4412,108 @@ function fillSolutionForm(studentId, questionId, questionTitle, studentName) {
         }
 
        
-        // ŞİFRE DEĞİŞTİRME ONAYI (GÜNCELLENDİ)
-        function completeFirstLogin() {
-            const newPass = document.getElementById('new-password').value.trim();
-            const newPassConfirm = document.getElementById('new-password-confirm').value.trim();
+        // ŞİFRE DEĞİŞTİRME ONAYI (FIREBASE AUTH DOĞRULAMALI)
+async function completeFirstLogin() {
+    const newPassInput = document.getElementById('new-password');
+    const newPassConfirmInput = document.getElementById('new-password-confirm');
+    const newPass = newPassInput.value.trim();
+    const newPassConfirm = newPassConfirmInput.value.trim();
 
-            if(newPass.length < 6) { 
-                alert("Güvenlik nedeniyle şifreniz en az 6 karakter olmalıdır."); 
-                return; 
-            }
+    if (newPass.length < 6) {
+        alert("Güvenlik nedeniyle şifreniz en az 6 karakter olmalıdır.");
+        return;
+    }
 
-            if(newPass !== newPassConfirm) {
-                alert("Girdiğiniz şifreler birbiriyle eşleşmiyor. Lütfen kontrol edip tekrar deneyin.");
-                return;
-            }
-            
-            // Eğer giriş yapan kişi bir ÖĞRENCİ ise
-            if (loggedInStudent) {
-                db.collection("students").doc(loggedInStudent.id).update({ 
-                    password: newPass,
-                    isFirstLogin: false
-                }).then(() => {
-                    document.getElementById('first-login-modal').classList.add('hidden');
-                    
-                    const sessionToken = Math.random().toString(36).substring(2);
-                    sessionStorage.setItem("balmath_session_token", sessionToken);
-                    db.collection("students").doc(loggedInStudent.id).update({ sessionToken: sessionToken });
+    if (newPass !== newPassConfirm) {
+        alert("Girdiğiniz şifreler birbiriyle eşleşmiyor. Lütfen kontrol edip tekrar deneyin.");
+        return;
+    }
 
-                    finalizeStudentLoginVisuals();
-                });
-            } 
-            // Eğer giriş yapan kişi bir ÖĞRETMEN ise
-            else if (loggedInTeacher) {
-                db.collection("teachers").doc(loggedInTeacher.id).update({ 
-                    password: newPass,
-                    isFirstLogin: false
-                }).then(() => {
-                    document.getElementById('first-login-modal').classList.add('hidden');
-                    
-                    sessionStorage.setItem("balmath_teacher", loggedInTeacher.id);
-                    startAuthenticatedListeners('teacher');
-                    finalizeAdminLoginVisuals();
-                });
-            }
+    const currentUser = auth.currentUser;
+    if (!currentUser) {
+        alert("Oturum bilgisi doğrulanamadı. Lütfen sayfayı yenileyip tekrar giriş yapın.");
+        return;
+    }
+
+    try {
+        // Şifreyi doğrudan Firebase Authentication üzerinde güncelle
+        await currentUser.updatePassword(newPass);
+
+        // Eğer giriş yapan kişi bir ÖĞRENCİ ise
+        if (loggedInStudent) {
+            const sessionToken = Math.random().toString(36).substring(2);
+            sessionStorage.setItem("balmath_session_token", sessionToken);
+
+            await db.collection("students").doc(loggedInStudent.id).update({
+                isFirstLogin: false,
+                sessionToken: sessionToken
+            });
+
+            loggedInStudent.isFirstLogin = false;
+            loggedInStudent.sessionToken = sessionToken;
+
+            newPassInput.value = "";
+            newPassConfirmInput.value = "";
+            document.getElementById('first-login-modal').classList.add('hidden');
+
+            startAuthenticatedListeners('student', loggedInStudent.id);
+            finalizeStudentLoginVisuals();
         }
+        // Eğer giriş yapan kişi bir ÖĞRETMEN ise
+        else if (loggedInTeacher) {
+            await db.collection("teachers").doc(loggedInTeacher.id).update({
+                isFirstLogin: false
+            });
 
-       async function forgotPassword() {
-            const rawEmail = document.getElementById('login-username').value.trim();
-            if (!rawEmail) {
-                alert("Lütfen önce sisteme kayıtlı e-posta adresinizi giriş kutusuna yazın, ardından 'Şifremi Unuttum' yazısına tıklayın.");
-                return;
-            }
+            loggedInTeacher.isFirstLogin = false;
 
-            try {
-                const matches = await findUsersByEmail("students", rawEmail);
-                const student = matches[0];
-                if (student) {
-                    await db.collection("messages").add({
-                        type: "contact",
-                        role: "Öğrenci",
-                        name: student.name + " (ŞİFRE SIFIRLAMA TALEBİ)",
-                        email: student.email,
-                        phone: student.studentPhone || "SİSTEM BİLDİRİMİ",
-                        subject: "DİKKAT: Şifremi Unuttum Talebi",
-                        text: `Öğrenciniz sisteme giriş yapamıyor ve şifresini unuttuğunu bildirdi.\nÖğrencinin sistemdeki güncel şifresi: ${student.password}\n\nLütfen öğrenciye WhatsApp üzerinden şifresini iletiniz.`,
-                        status: 'unread',
-                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
-                    });
-                    alert("Şifre sıfırlama talebiniz başarıyla Furkan Hoca'ya iletildi. En kısa sürede size dönüş yapılacaktır.");
-                } else {
-                    alert("Hata: Sistemde bu e-posta adresiyle eşleşen aktif bir VIP hesap bulunamadı.");
-                }
-            } catch (err) {
-                console.error("Şifre sıfırlama hatası:", err);
-                alert("Bağlantı hatası oluştu. Lütfen tekrar deneyin.");
-            }
+            newPassInput.value = "";
+            newPassConfirmInput.value = "";
+            document.getElementById('first-login-modal').classList.add('hidden');
+
+            sessionStorage.setItem("balmath_teacher", loggedInTeacher.id);
+            startAuthenticatedListeners('teacher');
+            finalizeAdminLoginVisuals();
         }
+    } catch (err) {
+        console.error("İlk giriş şifre güncelleme hatası:", err);
+        if (err.code === 'auth/weak-password') {
+            alert("Seçtiğiniz şifre çok zayıf. Lütfen en az 6 karakterli daha güçlü bir şifre belirleyin.");
+        } else if (err.code === 'auth/requires-recent-login') {
+            alert("Güvenlik süresi doldu. Lütfen tekrar giriş yapıp şifrenizi yenileyin.");
+            await auth.signOut();
+            location.reload();
+        } else {
+            alert("Şifre güncellenirken bir hata oluştu. Lütfen tekrar deneyin.");
+        }
+    }
+}
+
+      async function forgotPassword() {
+    const rawEmail = document.getElementById('login-username').value.trim();
+    const email = rawEmail.toLowerCase();
+
+    if (!email) {
+        alert("Lütfen önce sisteme kayıtlı e-posta adresinizi giriş kutusuna yazın, ardından 'Şifremi Unuttum' yazısına tıklayın.");
+        return;
+    }
+
+    try {
+        await auth.sendPasswordResetEmail(email);
+        alert("Bu e-posta adresi sistemde kayıtlıysa şifre sıfırlama bağlantısı gönderildi. Lütfen gelen kutunuzu ve Spam/Gereksiz klasörünü kontrol edin.");
+    } catch (err) {
+        console.error("Şifre sıfırlama hatası:", err);
+        if (err.code === 'auth/invalid-email') {
+            alert("Lütfen geçerli bir e-posta adresi yazın.");
+        } else if (err.code === 'auth/user-not-found') {
+            alert("Sistemde bu e-posta adresiyle kayıtlı bir hesap bulunamadı.");
+        } else if (err.code === 'auth/too-many-requests') {
+            alert("Çok fazla sıfırlama isteği gönderildi. Lütfen birkaç dakika bekleyip tekrar deneyin.");
+        } else {
+            alert("Bağlantı hatası oluştu. Lütfen tekrar deneyin.");
+        }
+    }
+}
 
 
         function finalizeStudentLoginVisuals() {
@@ -5194,64 +5304,95 @@ function waitForAuthInit() {
             });
         }
 
-       // 1. OTURUM KONTROLÜ (Sayfa yenilenince sadece doğrulanmış oturum varsa veri çeker)
-        async function checkSession() {
-            sessionStorage.removeItem("balmath_logged_student_id");
-            sessionStorage.removeItem("balmath_admin");
-            try {
-                const authUser = await waitForAuthInit();
-                const isAdminSessionActive = sessionStorage.getItem("balmath_admin_active") === "1";
+      // 1. OTURUM KONTROLÜ (Sayfa yenilenince sadece doğrulanmış Firebase Auth oturumu varsa veri çeker)
+async function checkSession() {
+    sessionStorage.removeItem("balmath_logged_student_id");
+    sessionStorage.removeItem("balmath_admin");
 
-                if (authUser && authUser.email && authUser.email.toLowerCase() === CONFIG.adminEmail.toLowerCase()) {
-                    if (isAdminSessionActive) {
-                        isFounderAdmin = true;
-                        loggedInTeacher = null;
-                        loggedInStudent = null;
-                        startAuthenticatedListeners('admin');
-                        finalizeAdminLoginVisuals();
-                        return;
-                    } else {
-                        await auth.signOut().catch(() => {});
-                    }
-                }
+    const clearSessionFlags = () => {
+        sessionStorage.removeItem("balmath_admin_active");
+        sessionStorage.removeItem("balmath_teacher");
+        sessionStorage.removeItem("balmath_user");
+        sessionStorage.removeItem("balmath_session_token");
+    };
 
-                if (sessionStorage.getItem("balmath_teacher")) {
-                    const tid = sessionStorage.getItem("balmath_teacher");
-                    const doc = await db.collection("teachers").doc(tid).get();
-                    if (doc.exists && !doc.data().deleted) {
-                        loggedInTeacher = { id: doc.id, ...doc.data() };
-                        isFounderAdmin = false;
-                        startAuthenticatedListeners('teacher');
-                        finalizeAdminLoginVisuals();
-                    } else {
-                        sessionStorage.removeItem("balmath_teacher");
-                    }
-                } else if (sessionStorage.getItem("balmath_user")) {
-                    const uid = sessionStorage.getItem("balmath_user");
-                    const doc = await db.collection("students").doc(uid).get();
-                    if (doc.exists && !doc.data().deleted) {
-                        const st = { id: doc.id, ...doc.data() };
-                        if (st.isTrial && st.trialExpiresAt && Date.now() > st.trialExpiresAt) {
-                            sessionStorage.removeItem("balmath_user");
-                            alert("7 günlük ücretsiz deneme süreniz dolmuştur. VIP üyeliğe geçmek için iletişim formundan bize ulaşabilirsiniz.");
-                            navigateTo('contact');
-                            return;
-                        }
-                        loggedInStudent = st;
-                        startAuthenticatedListeners('student', st.id);
-                        finalizeStudentLoginVisuals();
-                    } else {
-                        sessionStorage.removeItem("balmath_user");
-                    }
-                }
-            } catch (err) {
-                console.error("Oturum kontrol hatası:", err);
-            }
+    try {
+        const authUser = await waitForAuthInit();
+
+        // Firebase Auth oturumu yoksa Firestore'a hiç sorgu atma, eski izleri temizle
+        if (!authUser) {
+            clearSessionFlags();
+            return;
         }
 
-        document.addEventListener("DOMContentLoaded", () => {
-            checkSession();
-        });
+        const isAdminSessionActive = sessionStorage.getItem("balmath_admin_active") === "1";
+
+        // A) Kurucu Admin Oturumu
+        if (authUser.email && authUser.email.toLowerCase() === CONFIG.adminEmail.toLowerCase()) {
+            if (isAdminSessionActive) {
+                isFounderAdmin = true;
+                loggedInTeacher = null;
+                loggedInStudent = null;
+                startAuthenticatedListeners('admin');
+                finalizeAdminLoginVisuals();
+                return;
+            }
+            clearSessionFlags();
+            await auth.signOut().catch(() => {});
+            return;
+        }
+
+        // B) Öğretmen Oturumu (Firebase Auth UID eşleşmeli)
+        if (sessionStorage.getItem("balmath_teacher") === authUser.uid) {
+            const doc = await db.collection("teachers").doc(authUser.uid).get();
+            if (doc.exists && !doc.data().deleted) {
+                loggedInTeacher = { id: doc.id, ...doc.data() };
+                isFounderAdmin = false;
+                loggedInStudent = null;
+                startAuthenticatedListeners('teacher');
+                finalizeAdminLoginVisuals();
+                return;
+            }
+            clearSessionFlags();
+            await auth.signOut().catch(() => {});
+            return;
+        }
+
+        // C) Öğrenci Oturumu (Firebase Auth UID eşleşmeli)
+        if (sessionStorage.getItem("balmath_user") === authUser.uid) {
+            const doc = await db.collection("students").doc(authUser.uid).get();
+            if (doc.exists && !doc.data().deleted) {
+                const st = { id: doc.id, ...doc.data() };
+                if (st.isTrial && st.trialExpiresAt && Date.now() > st.trialExpiresAt) {
+                    clearSessionFlags();
+                    await auth.signOut().catch(() => {});
+                    alert("7 günlük ücretsiz deneme süreniz dolmuştur. VIP üyeliğe geçmek için iletişim formundan bize ulaşabilirsiniz.");
+                    navigateTo('contact');
+                    return;
+                }
+                loggedInStudent = st;
+                loggedInTeacher = null;
+                isFounderAdmin = false;
+                startAuthenticatedListeners('student', st.id);
+                finalizeStudentLoginVisuals();
+                return;
+            }
+            clearSessionFlags();
+            await auth.signOut().catch(() => {});
+            return;
+        }
+
+        // Yarım kalmış veya eşleşmeyen Auth oturumunu güvenli şekilde kapat
+        clearSessionFlags();
+        await auth.signOut().catch(() => {});
+    } catch (err) {
+        console.error("Oturum kontrol hatası:", err);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    checkSession();
+});
 
         
         // 2. YÖNETİCİ/ÖĞRETMEN EKRANINI KİMLİĞE GÖRE ÇİZME
@@ -5332,145 +5473,209 @@ function waitForAuthInit() {
 
 
 
-       // 3. GİRİŞ YAPMA (LOGIN) MOTORU (ANLIK SORGULU)
-        async function handleLogin(event) {
-            event.preventDefault();
-            const rawEmail = document.getElementById('login-username').value.trim();
-            const email = rawEmail.toLowerCase();
-            const pass = document.getElementById('login-password').value.trim();
-            const submitBtn = document.getElementById('btn-login-submit');
+      // 3. GİRİŞ YAPMA (LOGIN) MOTORU (TAM FIREBASE AUTH DOĞRULAMALI)
+async function handleLogin(event) {
+    event.preventDefault();
+    const rawEmail = document.getElementById('login-username').value.trim();
+    const email = rawEmail.toLowerCase();
+    const pass = document.getElementById('login-password').value.trim();
+    const submitBtn = document.getElementById('btn-login-submit');
 
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.innerText = "Giriş Kontrol Ediliyor...";
-            }
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Giriş Kontrol Ediliyor...";
+    }
 
-            const resetLoginBtn = () => {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.innerText = "Sisteme Giriş Yap";
-                }
-            };
-
-            try {
-                // A) Kurucu Admin Girişi (Firebase Auth Doğrulamalı)
-                if (email === CONFIG.adminEmail.toLowerCase()) {
-                    try {
-                        await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
-                        await auth.signInWithEmailAndPassword(email, pass);
-                        sessionStorage.removeItem("balmath_teacher");
-                        sessionStorage.removeItem("balmath_user");
-                        sessionStorage.removeItem("balmath_admin");
-                        sessionStorage.setItem("balmath_admin_active", "1");
-                        isFounderAdmin = true;
-                        loggedInTeacher = null;
-                        loggedInStudent = null;
-                        startAuthenticatedListeners('admin');
-                        finalizeAdminLoginVisuals();
-                    } catch (authErr) {
-                        console.error("Kurucu giriş hatası:", authErr.code);
-                        if (authErr.code === 'auth/too-many-requests') {
-                            alert("Çok fazla hatalı deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin.");
-                        } else {
-                            alert("Hatalı yönetici şifresi.");
-                        }
-                    }
-                    resetLoginBtn();
-                    return;
-                }
-
-                // B) Öğretmen Girişi
-                const teachersFound = await findUsersByEmail("teachers", rawEmail);
-                const teacher = teachersFound.find(t => t.password === pass);
-                if (teacher) {
-                    sessionStorage.removeItem("balmath_admin");
-                    sessionStorage.removeItem("balmath_user");
-                    loggedInTeacher = teacher;
-                    isFounderAdmin = false;
-                    loggedInStudent = null;
-
-                    if (teacher.isFirstLogin === true || teacher.isFirstLogin === undefined) {
-                        document.getElementById('first-login-modal').classList.remove('hidden');
-                    } else {
-                        sessionStorage.setItem("balmath_teacher", teacher.id);
-                        startAuthenticatedListeners('teacher');
-                        finalizeAdminLoginVisuals();
-                    }
-                    resetLoginBtn();
-                    return;
-                }
-
-                // C) Öğrenci Girişi
-                const studentsFound = await findUsersByEmail("students", rawEmail);
-                const student = studentsFound.find(s => s.password === pass);
-                if (student) {
-                    if (student.isTrial && student.trialExpiresAt && Date.now() > student.trialExpiresAt) {
-                        alert("7 günlük ücretsiz deneme süreniz dolmuştur. VIP üyeliğe geçmek için iletişim formundan bize ulaşabilirsiniz.");
-                        navigateTo('contact');
-                        resetLoginBtn();
-                        return;
-                    }
-                    sessionStorage.removeItem("balmath_admin");
-                    sessionStorage.removeItem("balmath_teacher");
-                    sessionStorage.removeItem("balmath_logged_student_id");
-                    loggedInStudent = student;
-                    loggedInTeacher = null;
-                    isFounderAdmin = false;
-
-                    if (student.isFirstLogin === true || student.isFirstLogin === undefined) {
-                        document.getElementById('first-login-modal').classList.remove('hidden');
-                    } else {
-                        startAuthenticatedListeners('student', student.id);
-                        finalizeStudentLoginVisuals();
-                    }
-                    resetLoginBtn();
-                    return;
-                }
-
-                alert("Hatalı e-posta veya şifre.");
-                resetLoginBtn();
-            } catch (err) {
-                console.error("Giriş hatası:", err);
-                alert("Bağlantı sırasında bir hata oluştu. Lütfen tekrar deneyin.");
-                resetLoginBtn();
-            }
+    const resetLoginBtn = () => {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerText = "Sisteme Giriş Yap";
         }
+    };
+
+    try {
+        await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+        const cred = await auth.signInWithEmailAndPassword(email, pass);
+        const uid = cred.user.uid;
+
+        // A) Kurucu Admin Girişi
+        if (email === CONFIG.adminEmail.toLowerCase()) {
+            sessionStorage.removeItem("balmath_teacher");
+            sessionStorage.removeItem("balmath_user");
+            sessionStorage.removeItem("balmath_admin");
+            sessionStorage.setItem("balmath_admin_active", "1");
+            isFounderAdmin = true;
+            loggedInTeacher = null;
+            loggedInStudent = null;
+            startAuthenticatedListeners('admin');
+            finalizeAdminLoginVisuals();
+            resetLoginBtn();
+            return;
+        }
+
+        // B) Öğretmen Girişi
+        const teacherDoc = await db.collection("teachers").doc(uid).get();
+        if (teacherDoc.exists) {
+            const teacher = { id: teacherDoc.id, ...teacherDoc.data() };
+            if (teacher.deleted === true) {
+                await auth.signOut();
+                alert("Bu öğretmen hesabı pasif durumdadır.");
+                resetLoginBtn();
+                return;
+            }
+
+            sessionStorage.removeItem("balmath_admin");
+            sessionStorage.removeItem("balmath_admin_active");
+            sessionStorage.removeItem("balmath_user");
+            loggedInTeacher = teacher;
+            isFounderAdmin = false;
+            loggedInStudent = null;
+
+            if (teacher.isFirstLogin === true || teacher.isFirstLogin === undefined) {
+                document.getElementById('first-login-modal').classList.remove('hidden');
+            } else {
+                sessionStorage.setItem("balmath_teacher", teacher.id);
+                startAuthenticatedListeners('teacher');
+                finalizeAdminLoginVisuals();
+            }
+            resetLoginBtn();
+            return;
+        }
+
+        // C) Öğrenci Girişi
+        const studentDoc = await db.collection("students").doc(uid).get();
+        if (studentDoc.exists) {
+            const student = { id: studentDoc.id, ...studentDoc.data() };
+            if (student.deleted === true) {
+                await auth.signOut();
+                alert("Bu öğrenci hesabı pasif durumdadır.");
+                resetLoginBtn();
+                return;
+            }
+
+            if (student.isTrial && student.trialExpiresAt && Date.now() > student.trialExpiresAt) {
+                await auth.signOut();
+                alert("7 günlük ücretsiz deneme süreniz dolmuştur. VIP üyeliğe geçmek için iletişim formundan bize ulaşabilirsiniz.");
+                navigateTo('contact');
+                resetLoginBtn();
+                return;
+            }
+
+            sessionStorage.removeItem("balmath_admin");
+            sessionStorage.removeItem("balmath_admin_active");
+            sessionStorage.removeItem("balmath_teacher");
+            sessionStorage.removeItem("balmath_logged_student_id");
+            loggedInStudent = student;
+            loggedInTeacher = null;
+            isFounderAdmin = false;
+
+            if (student.isFirstLogin === true || student.isFirstLogin === undefined) {
+                document.getElementById('first-login-modal').classList.remove('hidden');
+            } else {
+                startAuthenticatedListeners('student', student.id);
+                finalizeStudentLoginVisuals();
+            }
+            resetLoginBtn();
+            return;
+        }
+
+        await auth.signOut();
+        alert("Kullanıcı profili bulunamadı. Lütfen yönetici ile iletişime geçin.");
+        resetLoginBtn();
+    } catch (err) {
+        console.error("Giriş hatası:", err.code || err);
+        if (err.code === 'auth/too-many-requests') {
+            alert("Çok fazla hatalı deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin.");
+        } else if (
+            err.code === 'auth/invalid-credential' ||
+            err.code === 'auth/wrong-password' ||
+            err.code === 'auth/user-not-found' ||
+            err.code === 'auth/invalid-email'
+        ) {
+            alert("Hatalı e-posta veya şifre.");
+        } else {
+            alert("Bağlantı sırasında bir hata oluştu. Lütfen tekrar deneyin.");
+        }
+        resetLoginBtn();
+    }
+}
+
+
+async function sendPasswordReset(email) {
+    if (!email) {
+        alert("Geçerli bir e-posta adresi bulunamadı.");
+        return;
+    }
+    if (!confirm(`${email} adresine şifre sıfırlama bağlantısı gönderilsin mi?`)) return;
+
+    try {
+        await auth.sendPasswordResetEmail(email);
+        alert(`Şifre sıfırlama bağlantısı ${email} adresine gönderildi. (Spam/Gereksiz kutusunu da kontrol etmesini söyleyin.)`);
+    } catch (err) {
+        console.error("Şifre sıfırlama hatası:", err);
+        if (err.code === 'auth/user-not-found') {
+            alert("Bu e-posta adresi Firebase Auth üzerinde kayıtlı değil.");
+        } else {
+            alert("Şifre sıfırlama e-postası gönderilirken bir hata oluştu.");
+        }
+    }
+}
+
 
        // 4. ÇIKIŞ YAPMA MOTORU
-        async function logout(force = false) {
-            if (force || confirm('Çıkış yapmak istediğinize emin misiniz?')) {
-                sessionStorage.removeItem("balmath_admin_active");
-                sessionStorage.removeItem("balmath_user");
-                sessionStorage.removeItem("balmath_logged_student_id");
-                sessionStorage.removeItem("balmath_admin");
-                sessionStorage.removeItem("balmath_teacher");
-                stopAllListeners();
-                if (typeof stopFocusTimerOnLogout === 'function') stopFocusTimerOnLogout();
-                if (typeof countdownInterval !== 'undefined' && countdownInterval) clearInterval(countdownInterval);
-                loggedInStudent = null;
-                activeAdminChatStudentId = null;
-                loggedInTeacher = null;
-                isFounderAdmin = false;
-                await auth.signOut().catch(() => {});
-                document.getElementById('menu-admin-btn').classList.add('hidden');
-                document.getElementById('menu-student-btn').classList.add('hidden');
-                document.getElementById('nav-login-btn').classList.remove('hidden');
-                document.getElementById('mobile-admin-btn')?.classList.add('hidden');
-                document.getElementById('mobile-student-btn')?.classList.add('hidden');
-                document.getElementById('mobile-login-btn')?.classList.remove('hidden');
-                const watermark = document.getElementById('watermark');
-                if (watermark) watermark.innerHTML = '';
-                const countdownBox = document.getElementById('vip-countdown-container');
-                if (countdownBox) countdownBox.classList.add('hidden');
-                const trialBanner = document.getElementById('student-trial-banner');
-                if (trialBanner) trialBanner.classList.add('hidden');
-                ['student-sol-badge', 'student-tasks-badge', 'student-chat-badge', 'admin-q-badge', 'admin-chat-badge', 'admin-msg-badge'].forEach(id => {
-                    const b = document.getElementById(id);
-                    if (b) b.classList.add('hidden');
-                });
-                navigateTo('home');
-            }
-        }
+async function logout(force = false) {
+    if (force || confirm('Çıkış yapmak istediğinize emin misiniz?')) {
+        sessionStorage.removeItem("balmath_admin_active");
+        sessionStorage.removeItem("balmath_user");
+        sessionStorage.removeItem("balmath_logged_student_id");
+        sessionStorage.removeItem("balmath_admin");
+        sessionStorage.removeItem("balmath_teacher");
+        sessionStorage.removeItem("balmath_session_token");
+
+        stopAllListeners();
+        if (typeof stopFocusTimerOnLogout === 'function') stopFocusTimerOnLogout();
+        if (typeof countdownInterval !== 'undefined' && countdownInterval) clearInterval(countdownInterval);
+
+        loggedInStudent = null;
+        activeAdminChatStudentId = null;
+        loggedInTeacher = null;
+        isFounderAdmin = false;
+
+        // Ortak cihazlarda önceki hesabın verileri bellekte kalmasın
+        sysStudents = [];
+        sysTeachers = [];
+        sysQuestions = [];
+        sysMessages = [];
+        sysTrials = [];
+        sysBranchTrials = [];
+        sysTasks = [];
+        sysAppointments = [];
+        window.sysAdminSolutions = [];
+
+        await auth.signOut().catch(() => {});
+
+        document.getElementById('menu-admin-btn')?.classList.add('hidden');
+        document.getElementById('menu-student-btn')?.classList.add('hidden');
+        document.getElementById('nav-login-btn')?.classList.remove('hidden');
+        document.getElementById('mobile-admin-btn')?.classList.add('hidden');
+        document.getElementById('mobile-student-btn')?.classList.add('hidden');
+        document.getElementById('mobile-login-btn')?.classList.remove('hidden');
+
+        const watermark = document.getElementById('watermark');
+        if (watermark) watermark.innerHTML = '';
+        const countdownBox = document.getElementById('vip-countdown-container');
+        if (countdownBox) countdownBox.classList.add('hidden');
+        const trialBanner = document.getElementById('student-trial-banner');
+        if (trialBanner) trialBanner.classList.add('hidden');
+
+        ['student-sol-badge', 'student-tasks-badge', 'student-chat-badge', 'admin-q-badge', 'admin-chat-badge', 'admin-msg-badge'].forEach(id => {
+            const b = document.getElementById(id);
+            if (b) b.classList.add('hidden');
+        });
+
+        navigateTo('home');
+    }
+}
 
 
 // ================= DENEME VE KOÇLUK MOTORU =================
@@ -6811,69 +7016,74 @@ function adminDeleteSolution(id) {
 
         // ================= 7 GÜNLÜK ÜCRETSİZ DENEME KAYIT MOTORU =================
        async function registerTrialStudent(event) {
-            event.preventDefault();
+    event.preventDefault();
 
-            const name = document.getElementById('trial-reg-name').value.trim();
-            const grade = document.getElementById('trial-reg-grade').value;
-            const rawEmail = document.getElementById('trial-reg-email').value.trim();
-            const email = rawEmail.toLowerCase();
-            const password = document.getElementById('trial-reg-password').value.trim();
-            const btn = document.getElementById('btn-trial-reg-submit');
+    const name = document.getElementById('trial-reg-name').value.trim();
+    const grade = document.getElementById('trial-reg-grade').value;
+    const rawEmail = document.getElementById('trial-reg-email').value.trim();
+    const email = rawEmail.toLowerCase();
+    const password = document.getElementById('trial-reg-password').value.trim();
+    const btn = document.getElementById('btn-trial-reg-submit');
 
-            if (!name || !email || password.length < 6) {
-                alert("Lütfen tüm alanları eksiksiz doldurun ve en az 6 karakterli bir şifre belirleyin.");
-                return;
-            }
+    if (!name || !email || password.length < 6) {
+        alert("Lütfen tüm alanları eksiksiz doldurun ve en az 6 karakterli bir şifre belirleyin.");
+        return;
+    }
 
-            btn.disabled = true;
-            btn.innerText = "Hesap Oluşturuluyor...";
+    btn.disabled = true;
+    btn.innerText = "Hesap Oluşturuluyor...";
 
-            try {
-                const existing = await findUsersByEmail("students", rawEmail);
-                if (existing.length > 0) {
-                    alert("Bu e-posta adresi sistemde zaten kayıtlı. Lütfen giriş ekranından giriş yapın veya farklı bir e-posta kullanın.");
-                    btn.disabled = false;
-                    btn.innerText = "Hesabı Oluştur ve Giriş Ekranına Git";
-                    return;
-                }
+    try {
+        await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+        const cred = await auth.createUserWithEmailAndPassword(email, password);
+        const uid = cred.user.uid;
 
-                const now = Date.now();
-                const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+        const now = Date.now();
+        const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
 
-                await db.collection("students").add({
-                    name: name,
-                    email: email,
-                    parentEmail: "",
-                    studentPhone: "",
-                    parentPhone: "",
-                    grade: grade,
-                    password: password,
-                    package: "Full VIP (7 Günlük Deneme)",
-                    mathTeacherId: "furkan_admin",
-                    coachId: "furkan_admin",
-                    deleted: false,
-                    totalQs: 0,
-                    createdAt: new Date().toISOString(),
-                    isFirstLogin: false,
-                    isTrial: true,
-                    trialExpiresAt: now + sevenDaysMs
-                });
+        await db.collection("students").doc(uid).set({
+            name: name,
+            email: email,
+            authUid: uid,
+            parentEmail: "",
+            studentPhone: "",
+            parentPhone: "",
+            grade: grade,
+            package: "Full VIP (7 Günlük Deneme)",
+            mathTeacherId: "furkan_admin",
+            coachId: "furkan_admin",
+            deleted: false,
+            totalQs: 0,
+            createdAt: new Date().toISOString(),
+            isFirstLogin: false,
+            isTrial: true,
+            trialExpiresAt: now + sevenDaysMs
+        });
 
-                alert("Tebrikler! 7 günlük ücretsiz deneme hesabınız oluşturuldu. Şimdi belirlediğiniz e-posta ve şifre ile giriş yapabilirsiniz.");
-                event.target.reset();
-                btn.disabled = false;
-                btn.innerText = "Hesabı Oluştur ve Giriş Ekranına Git";
+        await auth.signOut();
 
-                navigateTo('login');
-                const loginEmailInput = document.getElementById('login-username');
-                if (loginEmailInput) loginEmailInput.value = email;
-            } catch (err) {
-                console.error("Deneme kayıt hatası:", err);
-                alert("Kayıt sırasında bir bağlantı hatası oluştu. Lütfen tekrar deneyin.");
-                btn.disabled = false;
-                btn.innerText = "Hesabı Oluştur ve Giriş Ekranına Git";
-            }
+        alert("Tebrikler! 7 günlük ücretsiz deneme hesabınız oluşturuldu. Şimdi belirlediğiniz e-posta ve şifre ile giriş yapabilirsiniz.");
+        event.target.reset();
+
+        navigateTo('login');
+        const loginEmailInput = document.getElementById('login-username');
+        if (loginEmailInput) loginEmailInput.value = email;
+    } catch (err) {
+        console.error("Deneme kayıt hatası:", err);
+        if (err.code === 'auth/email-already-in-use') {
+            alert("Bu e-posta adresi sistemde zaten kayıtlı. Lütfen giriş ekranından giriş yapın veya farklı bir e-posta kullanın.");
+        } else if (err.code === 'auth/invalid-email') {
+            alert("Lütfen geçerli bir e-posta adresi girin.");
+        } else if (err.code === 'auth/weak-password') {
+            alert("Şifreniz en az 6 karakter olmalıdır.");
+        } else {
+            alert("Kayıt sırasında bir bağlantı hatası oluştu. Lütfen tekrar deneyin.");
         }
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "Hesabı Oluştur ve Giriş Ekranına Git";
+    }
+}
 
 
        
@@ -7034,14 +7244,19 @@ function adminDeleteSolution(id) {
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Öğrenci E-Posta</label>
-                        <input type="email" id="edit-std-email" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium focus:bg-white focus:border-blue-500 outline-none">
+                        <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Öğrenci E-Posta (Sabit)</label>
+                        <input type="email" id="edit-std-email" readonly class="w-full px-3.5 py-2.5 bg-gray-100 border border-gray-200 rounded-xl text-sm font-medium text-gray-500 cursor-not-allowed outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Giriş Şifresi</label>
-                        <input type="text" id="edit-std-password" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium focus:bg-white focus:border-blue-500 outline-none">
+                        <div class="flex items-center justify-between gap-2 px-3.5 py-2 bg-emerald-50 border border-emerald-200 rounded-xl">
+                            <span class="text-xs font-bold text-emerald-700">🔒 Auth Korumalı</span>
+                            <button type="button" onclick="sendPasswordReset(document.getElementById('edit-std-email').value)" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
+                                Sıfırlama Gönder
+                            </button>
+                        </div>
                     </div>
                 </div>
 
