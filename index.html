@@ -107,6 +107,27 @@
         @media print {
             .no-print { display: none !important; }
         }
+
+
+
+        /* CANLI TAHTA TABLET KALEM & UZUN BASMA KORUMASI */
+        #balmath-live-modal,
+        #bm-wb-container,
+        #bm-wb-canvas {
+            -webkit-user-select: none !important;
+            -moz-user-select: none !important;
+            user-select: none !important;
+            -webkit-touch-callout: none !important;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-drag: none;
+        }
+        #bm-wb-container,
+        #bm-wb-canvas {
+            touch-action: none !important;
+            overscroll-behavior: none;
+        }
+
+
     </style>
 </head>
 
@@ -8434,10 +8455,42 @@ function tryStrokeEraseAt(pt) {
     }
 }
 
-// ---------------- CANVAS POINTER OLAYLARI ----------------
 function bindWbCanvasEvents() {
     const canvas = document.getElementById('bm-wb-canvas');
+    const container = document.getElementById('bm-wb-container');
+    const modal = document.getElementById('balmath-live-modal');
     if (!canvas) return;
+
+    // Uzun basma menüsünü (Kopyala / Tümünü Seç / Sağ Tık) tamamen engelle
+    const blockBrowserMenus = (e) => {
+        if (!bmLiveState.active) return;
+        if (e.target && e.target.closest('input, textarea, select')) return;
+        e.preventDefault();
+    };
+    if (modal) {
+        modal.addEventListener('contextmenu', blockBrowserMenus, { passive: false });
+        modal.addEventListener('selectstart', blockBrowserMenus, { passive: false });
+    }
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault(), { passive: false });
+    canvas.addEventListener('touchstart', (e) => {
+        if (bmLiveState.active) e.preventDefault();
+    }, { passive: false });
+    canvas.addEventListener('touchmove', (e) => {
+        if (bmLiveState.active) e.preventDefault();
+    }, { passive: false });
+
+    if (container) {
+        container.addEventListener('touchstart', (e) => {
+            if (!bmLiveState.active) return;
+            if (e.target && e.target.closest('button, input, label, select')) return;
+            e.preventDefault();
+        }, { passive: false });
+        container.addEventListener('touchmove', (e) => {
+            if (!bmLiveState.active) return;
+            if (e.target && e.target.closest('button, input, label, select')) return;
+            e.preventDefault();
+        }, { passive: false });
+    }
 
     const getNormPos = (e) => {
         const rect = canvas.getBoundingClientRect();
@@ -8451,9 +8504,14 @@ function bindWbCanvasEvents() {
         closeWbPopovers();
         if (!bmLiveState.active) return;
 
+        // Her türlü temasta önce tarayıcının seçim/uzun basma davranışını kes
+        e.preventDefault();
+        if (window.getSelection) {
+            try { window.getSelection().removeAllRanges(); } catch (_) {}
+        }
+
         // Lazer işaretçi
         if (bmLiveState.tool === 'laser' && bmLiveState.isStaff) {
-            e.preventDefault();
             canvas.setPointerCapture(e.pointerId);
             bmLiveState.isDrawing = true;
             emitLaserPoint(getNormPos(e));
@@ -8464,7 +8522,6 @@ function bindWbCanvasEvents() {
         if (bmLiveState.tool === 'moveImage' && bmLiveState.isStaff) {
             const curImg = getCurrentPageImg();
             if (!curImg) return;
-            e.preventDefault();
             canvas.setPointerCapture(e.pointerId);
             const pt = getNormPos(e);
             bmLiveState.dragImgState = { startPt: pt, origX: curImg.x ?? 0.03, origY: curImg.y ?? 0.04 };
@@ -8472,10 +8529,9 @@ function bindWbCanvasEvents() {
         }
 
         if (!canUserDrawOnWb()) return;
-        if (bmLiveState.penOnly && e.pointerType === 'touch') return; // Avuç içi koruması
+        if (bmLiveState.penOnly && e.pointerType === 'touch') return; // Avuç içi yutulur, menü açmaz
 
-        e.preventDefault();
-        canvas.setPointerCapture(e.pointerId);
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
         const pt = getNormPos(e);
 
         if (bmLiveState.tool === 'strokeEraser') {
@@ -8499,9 +8555,9 @@ function bindWbCanvasEvents() {
 
     canvas.addEventListener('pointermove', (e) => {
         if (!bmLiveState.active) return;
+        e.preventDefault();
 
         if (bmLiveState.dragImgState && bmLiveState.tool === 'moveImage') {
-            e.preventDefault();
             const curImg = getCurrentPageImg();
             if (!curImg) return;
             const pt = getNormPos(e);
@@ -8513,35 +8569,41 @@ function bindWbCanvasEvents() {
 
         if (!bmLiveState.isDrawing) return;
         if (bmLiveState.tool === 'laser') {
-            e.preventDefault();
             emitLaserPoint(getNormPos(e));
             return;
         }
         if (bmLiveState.penOnly && e.pointerType === 'touch') return;
-        e.preventDefault();
 
-        const pt = getNormPos(e);
         if (bmLiveState.tool === 'strokeEraser') {
-            tryStrokeEraseAt(pt);
+            tryStrokeEraseAt(getNormPos(e));
             return;
         }
 
         if (!bmLiveState.currentStroke) return;
         const isShape = ['line', 'dashed', 'arrow', 'rect', 'circle', 'triangle'].includes(bmLiveState.currentStroke.type);
         if (isShape) {
-            bmLiveState.currentStroke.points[1] = pt;
+            bmLiveState.currentStroke.points[1] = getNormPos(e);
             renderWbCanvas();
         } else {
+            // Hızlı el yazısında ara noktaları kaçırmamak için coalesced events kullan
+            const events = (typeof e.getCoalescedEvents === 'function' && e.getCoalescedEvents().length)
+                ? e.getCoalescedEvents()
+                : [e];
             const pts = bmLiveState.currentStroke.points;
-            const last = pts[pts.length - 1];
-            if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 0.0022) {
-                pts.push(pt);
-                renderWbCanvas();
+            let added = false;
+            for (const ev of events) {
+                const pt = getNormPos(ev);
+                const last = pts[pts.length - 1];
+                if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 0.0018) {
+                    pts.push(pt);
+                    added = true;
+                }
             }
+            if (added) renderWbCanvas();
         }
     });
 
-    const finishPointer = () => {
+    const finishPointer = (e) => {
         if (bmLiveState.dragImgState) {
             const curImg = getCurrentPageImg();
             bmLiveState.dragImgState = null;
@@ -8554,6 +8616,9 @@ function bindWbCanvasEvents() {
         }
 
         if (!bmLiveState.isDrawing) return;
+        if (e && e.pointerId !== undefined) {
+            try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
         bmLiveState.isDrawing = false;
 
         if (!bmLiveState.currentStroke) return;
