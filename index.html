@@ -29,7 +29,6 @@
     <meta name="twitter:description" content="LGS ve YKS için video soru çözümü, eğitim koçluğu ve akıllı öğrenci takip paneli. 7 gün ücretsiz dene!">
     <meta name="twitter:image" content="https://balmathakademi.github.io/balmathakademi/logo.png">
 
-<meta name="description" content="BalMath Akademi ile kavramsal matematik eğitimi, birebir VIP özel ders, 7/24 dijital etüt ve kişiselleştirilmiş eğitim koçluğu tek platformda.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='20' fill='%23ffffff'/><text x='27.7' y='44' text-anchor='end' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='36' fill='%231A365D'>B</text><text x='28.7' y='44' text-anchor='start' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='36' fill='%232563EB'>M</text></svg>">    
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -1443,26 +1442,49 @@
                         <div id="student-questions-list" class="space-y-6"></div>
                     </div>
 
-                    <!-- CANLI DERS -->
-                    <div id="panel-live" class="panel-content hidden bg-white rounded-3xl shadow-sm border border-gray-100 p-8 sm:p-10 no-print fade-in">
-                        <div class="flex justify-between items-center mb-8 border-b border-gray-100 pb-4">
-                            <h2 class="text-3xl font-extrabold text-[#1A365D]">Canlı Ders Odası</h2>
-                            <span class="bg-blue-100 text-blue-700 border border-blue-200 text-sm font-bold px-4 py-1.5 rounded-full uppercase tracking-wider">Sabit Bağlantı</span>
+<!-- CANLI DERS -->
+                    <div id="panel-live" class="panel-content hidden bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-10 no-print fade-in">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-5 border-b border-gray-100">
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#1A365D]">Canlı Ders Odası</h2>
+                                <p class="text-sm text-gray-500 mt-1">Uygulama indirmeden, doğrudan BalMath paneli içinden öğretmeninle birebir derse bağlan.</p>
+                            </div>
+                            <span class="self-start sm:self-auto inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold px-4 py-2 rounded-full uppercase tracking-wider">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Site İçi Canlı Sınıf
+                            </span>
                         </div>
-                        
-                        <div class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-3xl aspect-[16/7] relative flex flex-col items-center justify-center overflow-hidden border-8 border-gray-100 shadow-2xl">
-                            <div class="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]"></div>
-                            <div class="text-center z-10 p-6">
-                                <div class="w-20 h-20 bg-gray-800 rounded-full border border-gray-600 flex items-center justify-center mx-auto mb-6 shadow-lg">
-                                    <svg class="w-10 h-10 text-blue-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8z"></path><path d="M13 7h-2v5.414l3.293 3.293 1.414-1.414L13 11.586z"></path></svg>
+
+                        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f172a] via-[#1A365D] to-slate-900 p-8 sm:p-12 text-center text-white shadow-2xl border border-slate-800">
+                            <div class="absolute inset-0 opacity-15 pointer-events-none"
+                                style="background-image: linear-gradient(to right, rgba(255,255,255,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.22) 1px, transparent 1px); background-size: 32px 32px;">
+                            </div>
+                            <div class="absolute -top-24 -right-24 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-blue-500/25 rounded-full blur-3xl pointer-events-none"></div>
+
+                            <div class="relative z-10 max-w-xl mx-auto flex flex-col items-center">
+                                <div class="w-20 h-20 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center mb-6 shadow-xl">
+                                    <svg class="w-10 h-10 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                    </svg>
                                 </div>
-                                <h3 class="text-white text-3xl font-bold mb-3">Ders Saatiniz Geldiğinde Bağlanın</h3>
-                                <p class="text-gray-400 text-base max-w-md mx-auto">Sadece ders saatinizden 15 dakika önce ve ders süresince odaya giriş yapabilirsiniz.</p>
-                                
-                                <button onclick="openLiveClassStudent()" class="mt-8 bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 px-10 rounded-xl shadow-[0_0_20px_rgba(37,99,235,0.5)] transition-all flex items-center justify-center gap-3 mx-auto text-lg transform hover:scale-105">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                                    Özel Derse Katıl
+
+                                <h3 class="text-2xl sm:text-3xl font-black tracking-tight mb-3">Ders Saatiniz Geldiğinde Bağlanın</h3>
+                                <p class="text-sm sm:text-base text-blue-100/80 max-w-md leading-relaxed mb-8">
+                                    Randevu saatinizden <strong>15 dakika önce</strong> giriş açılır ve ders boyunca canlı matematik tahtasına doğrudan buradan katılabilirsiniz.
+                                </p>
+
+                                <button type="button" onclick="openLiveClassStudent()"
+                                    class="group inline-flex items-center justify-center gap-3 w-full sm:w-auto px-9 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-base sm:text-lg shadow-[0_0_30px_rgba(16,185,129,0.45)] hover:shadow-[0_0_40px_rgba(16,185,129,0.65)] transition-all duration-300 transform hover:-translate-y-1 cursor-pointer">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                    </svg>
+                                    <span>Özel Derse Katıl</span>
                                 </button>
+
+                                <p class="text-[11px] text-slate-400 mt-4">
+                                    Ders açıldığında tarayıcınız mikrofon ve kamera izni isteyecektir.
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -1776,15 +1798,17 @@
                             
                             <div class="hidden md:block h-px bg-gray-100 my-4"></div>
                             
-                            <button onclick="switchAdminTab('admin-live-rooms')" id="tab-btn-admin-live-rooms" class="admin-tab-btn whitespace-nowrap flex-shrink-0 flex items-center gap-3 px-4 py-3.5 rounded-xl text-left text-gray-600 hover:bg-gray-50 font-semibold transition-all">
-                                <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                                Odalara Bağlan
-                            </button>
+                            
 
-                            <button onclick="switchAdminTab('admin-settings')" id="tab-btn-admin-settings" class="admin-tab-btn whitespace-nowrap flex-shrink-0 flex items-center gap-3 px-4 py-3.5 rounded-xl text-left text-gray-600 hover:bg-gray-50 font-semibold transition-all">
-                                <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                Sistem Ayarları
-                            </button>
+                            <button onclick="switchAdminTab('admin-live-class')" id="tab-btn-admin-live-class" class="admin-tab-btn whitespace-nowrap flex-shrink-0 flex items-center justify-between px-4 py-3.5 rounded-xl text-left text-gray-600 hover:bg-gray-50 font-semibold transition-all">
+    <div class="flex items-center gap-3">
+        <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+        <span>Canlı Ders</span>
+    </div>
+    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse ml-2"></span>
+</button>
+
+                            
 
                             <div class="hidden md:block h-px bg-gray-100 my-2"></div>
                             <button onclick="logout()" class="whitespace-nowrap flex-shrink-0 flex items-center gap-3 px-4 py-3.5 rounded-xl text-left text-red-500 hover:bg-red-50 font-bold transition-all">
@@ -2293,70 +2317,110 @@
                         </div>
                     </div>
 
-                    <div id="admin-live-rooms" class="admin-content-section hidden bg-white rounded-3xl shadow-sm border border-gray-100 p-8 sm:p-10 fade-in">
-                        <div class="mb-8 border-b border-gray-100 pb-4">
-                            <h2 class="text-3xl font-extrabold text-gray-900">Dijital Sınıfları Başlat</h2>
-                            <p class="text-sm text-gray-500 mt-2">Ders saatinde veya etüt zamanında bu paneli kullanarak odalara giriş yapabilirsiniz.</p>
-                        </div>
+                   
                         
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                            <div class="border border-gray-200 p-8 rounded-2xl bg-gray-50 flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden">
-                                <div class="absolute top-0 right-0 w-24 h-24 bg-blue-100 rounded-bl-full -z-0"></div>
-                                <div class="relative z-10">
-                                    <div class="w-12 h-12 bg-blue-600 text-white rounded-xl flex items-center justify-center mb-6 shadow-md">
-                                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8z"></path><path d="M13 7h-2v5.414l3.293 3.293 1.414-1.414L13 11.586z"></path></svg>
-                                    </div>
-                                    <h3 class="font-extrabold text-xl mb-3 text-[#1A365D]">Birebir Özel Ders</h3>
-                                    <p class="text-sm text-gray-600 mb-8 leading-relaxed">Öğrencilerinize önceden tanımladığınız sabit Zoom veya Google Meet linkinizi açmak için tıklayın.</p>
-                                </div>
-                                <button onclick="openLiveClass()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-md transition-all relative z-10 transform hover:-translate-y-1">Öğretmen Olarak Başlat</button>
-                            </div>
-                            
-                            <div class="border border-gray-200 p-8 rounded-2xl bg-[#0f172a] text-white flex flex-col justify-between hover:shadow-xl transition-shadow relative overflow-hidden">
-                                <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]"></div>
-                                <div class="relative z-10">
-                                    <div class="w-12 h-12 bg-indigo-500 text-white rounded-xl flex items-center justify-center mb-6 shadow-md border border-indigo-400">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                                    </div>
-                                    <h3 class="font-extrabold text-xl mb-3 text-indigo-300">Sessiz Etüt Odası</h3>
-                                    <p class="text-sm text-gray-400 mb-8 leading-relaxed">Öğrencilerin kameralarının açık olduğu harici toplu etüt sunucunuza (Kütüphane) bağlanın ve yoklama alın.</p>
-                                </div>
-                                <button onclick="openStudyRoom()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-4 rounded-xl shadow-[0_0_15px_rgba(79,70,229,0.5)] transition-all relative z-10 transform hover:-translate-y-1">Kütüphaneye Denetmen Olarak Gir</button>
-                            </div>
-                        </div>
-                    </div>
+                       
 
-                    <div id="admin-settings" class="admin-content-section hidden bg-white rounded-3xl shadow-sm border border-gray-100 p-8 sm:p-10 fade-in">
-                        <div class="mb-8 border-b border-gray-100 pb-4">
-                            <h2 class="text-3xl font-extrabold text-gray-900">Sistem Ayarları</h2>
-                            <p class="text-sm text-gray-500 mt-2">Platformda kullanılacak genel bağlantıları buradan güncelleyebilirsiniz.</p>
-                        </div>
+                   
+                   
+                   
+                   
+                   <!-- YENİ SEKME: BALMATH CANLI SINIF -->
+                    <div id="admin-live-class" class="admin-content-section hidden bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-10 fade-in">
                         
-                        <div class="bg-gray-50 border border-gray-200 rounded-2xl p-8 shadow-sm">
-                            <form onsubmit="saveSystemSettings(event)" class="space-y-6">
+                        <!-- Üst Başlık ve Durum Rozeti -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-5 border-b border-gray-100">
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#1A365D]">Canlı Ders Stüdyosu</h2>
+                                <p class="text-sm text-gray-500 mt-1">Harici uygulama olmadan doğrudan BalMath paneli içinden birebir veya grup dersi başlatın.</p>
+                            </div>
+                            <span class="self-start sm:self-auto inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold px-4 py-2 rounded-full uppercase tracking-wider">
+                                <span class="relative flex h-2.5 w-2.5">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                                </span>
+                                Stüdyo Hazır · 1–3 Kişi
+                            </span>
+                        </div>
+
+                        <!-- Ana Stüdyo Kartı (Kareli Defter Dokulu Koyu Zemin) -->
+                        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f172a] via-[#1A365D] to-slate-900 p-8 sm:p-12 text-center text-white shadow-2xl border border-slate-800">
+                            <!-- İnce Kareli Matematik Defteri Arka Plan Dokusu -->
+                            <div class="absolute inset-0 opacity-15 pointer-events-none"
+                                style="background-image: linear-gradient(to right, rgba(255,255,255,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.22) 1px, transparent 1px); background-size: 32px 32px;">
+                            </div>
+                            <!-- Yumuşak Arka Plan Işık Vurguları -->
+                            <div class="absolute -top-24 -right-24 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-blue-500/25 rounded-full blur-3xl pointer-events-none"></div>
+
+                            <div class="relative z-10 max-w-2xl mx-auto flex flex-col items-center">
+                                <!-- Merkez Kamera / Sınıf İkonu -->
+                                <div class="w-20 h-20 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center mb-6 shadow-xl">
+                                    <svg class="w-10 h-10 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                    </svg>
+                                </div>
+
+                                <h3 class="text-2xl sm:text-3xl font-black tracking-tight mb-3">
+                                    BalMath Canlı Sınıf &amp; Matematik Tahtası
+                                </h3>
+                                <p class="text-sm sm:text-base text-blue-100/80 max-w-lg leading-relaxed mb-7">
+                                    Odayı açtığınızda atanmış öğrencileriniz kendi panellerindeki <strong>Canlı Ders</strong> sekmesinden tek tıkla doğrudan sizin ekranınıza bağlanır.
+                                </p>
+
+                                <!-- Hızlı Özellik Rozetleri -->
+                                <div class="flex flex-wrap justify-center gap-2 mb-9">
+                                    <span class="text-xs font-semibold bg-white/10 border border-white/15 text-blue-100 px-3 py-1.5 rounded-full backdrop-blur-sm">✒️ Tablet Kalemi &amp; Çift Silgi</span>
+                                    <span class="text-xs font-semibold bg-white/10 border border-white/15 text-blue-100 px-3 py-1.5 rounded-full backdrop-blur-sm">📐 Geometri &amp; Koordinat</span>
+                                    <span class="text-xs font-semibold bg-white/10 border border-white/15 text-blue-100 px-3 py-1.5 rounded-full backdrop-blur-sm">🖼️ Öğrenci Sorusu Çek</span>
+                                    <span class="text-xs font-semibold bg-white/10 border border-white/15 text-blue-100 px-3 py-1.5 rounded-full backdrop-blur-sm">📑 Çoklu Sayfa &amp; PDF</span>
+                                </div>
+
+                                <!-- Parlayan Ana "Canlı Dersi Başlat" Butonu -->
+                                <button type="button" onclick="openBalMathLiveClass()"
+                                    class="group relative inline-flex items-center justify-center gap-3 w-full sm:w-auto px-9 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-base sm:text-lg shadow-[0_0_30px_rgba(16,185,129,0.45)] hover:shadow-[0_0_40px_rgba(16,185,129,0.65)] transition-all duration-300 transform hover:-translate-y-1 cursor-pointer">
+                                    <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-slate-950/15 group-hover:bg-slate-950/20 transition-colors">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                        </svg>
+                                    </span>
+                                    <span>Canlı Dersi Başlat</span>
+                                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                    </svg>
+                                </button>
+
+                                <p class="text-[11px] text-slate-400 mt-4">
+                                    Ders açıldığında tarayıcınız kamera ve mikrofon izni isteyecektir.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Alt Kısayol Bilgi Şeridi -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+                            <div class="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-gray-100">
+                                <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 font-bold text-base">✒️</div>
                                 <div>
-                                    <label class="block text-sm font-bold text-[#1A365D] mb-2 flex items-center gap-2">
-                                        <svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8z"></path><path d="M13 7h-2v5.414l3.293 3.293 1.414-1.414L13 11.586z"></path></svg>
-                                        Sabit Canlı Ders Linki (Zoom / Meet)
-                                    </label>
-                                    <input type="text" id="input-live-link" class="w-full px-5 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-200 focus:border-blue-500 outline-none transition-all" placeholder="https://zoom.us/j/123456789">
+                                    <h4 class="font-bold text-sm text-[#1A365D]">Avuç İçi Koruması</h4>
+                                    <p class="text-xs text-gray-500 mt-0.5 leading-relaxed">Tablette üst çubuktan <strong>Sadece Kalem</strong> modunu açarak elinizi ekrana yaslayabilirsiniz.</p>
                                 </div>
-                                
-                                <div class="pt-4 border-t border-gray-200">
-                                    <label class="block text-sm font-bold text-indigo-700 mb-2 flex items-center gap-2">
-                                        <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                                        Sessiz Etüt Odası Linki (Kütüphane)
-                                    </label>
-                                    <input type="text" id="input-study-link" class="w-full px-5 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 outline-none transition-all" placeholder="https://discord.gg/...">
+                            </div>
+                            <div class="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-gray-100">
+                                <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 font-bold text-base">📥</div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-[#1A365D]">Hızlı Soru Yükleme</h4>
+                                    <p class="text-xs text-gray-500 mt-0.5 leading-relaxed"><strong>Soru ▾</strong> menüsünden öğrenci sorularını çekebilir veya bilgisayarda <strong>Ctrl+V</strong> yapıştırabilirsiniz.</p>
                                 </div>
-
-                                <div class="pt-4 mt-2">
-                                    <button type="submit" id="btn-save-settings" class="bg-[#1A365D] hover:bg-blue-800 text-white font-bold py-4 px-10 rounded-xl shadow-lg transform hover:-translate-y-1 transition-all text-lg w-full sm:w-auto">Ayarları Kaydet</button>
+                            </div>
+                            <div class="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-gray-100">
+                                <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 font-bold text-base">📶</div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-[#1A365D]">Zayıf İnternet Koruması</h4>
+                                    <p class="text-xs text-gray-500 mt-0.5 leading-relaxed">Bağlantı yavaşlarsa üstten <strong>Sadece Ses</strong> butonuna basıp tahtadan kesintisiz devam edebilirsiniz.</p>
                                 </div>
-                            </form>
+                            </div>
                         </div>
                     </div>
-
                 </div>
             </div>
         </section>
@@ -2472,14 +2536,7 @@ const storage = firebase.storage();
             window.sysAdminSolutions = [];
         }
 
-        async function findUsersByEmail(collectionName, rawEmail) {
-            const lower = rawEmail.trim().toLowerCase();
-            let snap = await db.collection(collectionName).where("email", "==", lower).get();
-            if (snap.empty && rawEmail.trim() !== lower) {
-                snap = await db.collection(collectionName).where("email", "==", rawEmail.trim()).get();
-            }
-            return snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(u => !u.deleted);
-        }
+      
 
         function startAuthenticatedListeners(role, userId = null) {
             stopAllListeners();
@@ -2490,10 +2547,7 @@ const storage = firebase.storage();
                 db.collection("settings").doc("general").onSnapshot((doc) => {
                     if (doc.exists) {
                         sysSettings = doc.data();
-                        if (document.getElementById('input-live-link') && !loggedInTeacher) {
-                            document.getElementById('input-live-link').value = sysSettings.liveLink || "";
-                            document.getElementById('input-study-link').value = sysSettings.studyLink || "";
-                        }
+                        
                     }
                 })
             );
@@ -3389,41 +3443,7 @@ const storage = firebase.storage();
         function deleteMessage(id) { if(confirm("Silmek istiyor musunuz?")) db.collection("messages").doc(id).delete(); }
 
 
-        // ==========================================
-        // YÖNETİCİ PANELİ KONTROLLERİ VE ARŞİVLEME
-        // ==========================================
-       function saveSystemSettings(event) {
-            event.preventDefault();
-            const liveLink = document.getElementById('input-live-link').value.trim();
-            const studyLink = document.getElementById('input-study-link').value.trim();
-            const btn = document.getElementById('btn-save-settings');
-            
-            btn.innerText = "Sisteme İşleniyor..."; btn.disabled = true;
-            
-            if (loggedInTeacher) {
-                // Hoca Sadece Kendi Linkini Günceller
-                db.collection("teachers").doc(loggedInTeacher.id).update({
-                    liveLink: liveLink
-                }).then(() => {
-                    alert("Harika! Kişisel Canlı Ders linkiniz başarıyla güncellendi.");
-                    btn.innerText = "Ayarları Kaydet"; btn.disabled = false;
-                }).catch(error => {
-                    alert("Bağlantı hatası oluştu. Lütfen tekrar deneyin.");
-                    btn.innerText = "Ayarları Kaydet"; btn.disabled = false;
-                });
-            } else {
-                // Kurucu Tüm Ayarları Günceller
-                db.collection("settings").doc("general").set({
-                    liveLink: liveLink, studyLink: studyLink
-                }, { merge: true }).then(() => {
-                    alert("Harika! Sistem bağlantı linkleri başarıyla güncellendi.");
-                    btn.innerText = "Ayarları Kaydet"; btn.disabled = false;
-                }).catch(error => {
-                    alert("Bağlantı hatası oluştu. Lütfen tekrar deneyin.");
-                    btn.innerText = "Ayarları Kaydet"; btn.disabled = false;
-                });
-            }
-        }
+       
 
         
         // YENİ EKLENEN: AÇILIR MENÜYÜ HOCALARLA DOLDURMA
@@ -4587,7 +4607,7 @@ async function completeFirstLogin() {
                 if (tabUpload) tabUpload.style.display = 'none';
                 if (tabNewSolutions) tabNewSolutions.style.display = 'none';
                 if (tabSolutions) tabSolutions.style.display = 'none';
-                if (tabLive) tabLive.style.display = 'none';
+                
             }
             // Full VIP ise hepsi açık kalır
 
@@ -5425,8 +5445,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 
                 document.querySelectorAll('.admin-tab-btn').forEach(btn => btn.style.display = 'flex');
                 
-                if(document.getElementById('input-live-link')) document.getElementById('input-live-link').value = sysSettings.liveLink || "";
-                if(document.getElementById('input-study-link')) document.getElementById('input-study-link').parentElement.classList.remove('hidden');
+               
                 
             } 
             
@@ -5461,8 +5480,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     if(el) el.style.display = 'none';
                 });
                 
-                if(document.getElementById('input-live-link')) document.getElementById('input-live-link').value = loggedInTeacher.liveLink || "";
-                if(document.getElementById('input-study-link')) document.getElementById('input-study-link').parentElement.classList.add('hidden');
+                
             }
             
            renderAdminData(); 
@@ -5630,6 +5648,7 @@ async function sendPasswordReset(email) {
 }
 
 
+
        // 4. ÇIKIŞ YAPMA MOTORU
 async function logout(force = false) {
     if (force || confirm('Çıkış yapmak istediğinize emin misiniz?')) {
@@ -5639,6 +5658,8 @@ async function logout(force = false) {
         sessionStorage.removeItem("balmath_admin");
         sessionStorage.removeItem("balmath_teacher");
         sessionStorage.removeItem("balmath_session_token");
+
+        if (typeof closeBalMathLiveClass === 'function') await closeBalMathLiveClass();
 
         stopAllListeners();
         if (typeof stopFocusTimerOnLogout === 'function') stopFocusTimerOnLogout();
@@ -6592,73 +6613,46 @@ window.lastSelectedBranchStudent = null;
             });
         }
 
-function openLiveClass() {
-            if (loggedInTeacher) {
-                if(loggedInTeacher.liveLink && loggedInTeacher.liveLink.trim() !== "") { window.open(loggedInTeacher.liveLink, '_blank'); } 
-                else { alert("Lütfen önce 'Sistem Ayarları' sekmesinden kişisel Zoom/Meet linkinizi kaydedin."); }
-            } else {
-                if(sysSettings.liveLink && sysSettings.liveLink.trim() !== "") { window.open(sysSettings.liveLink, '_blank'); } 
-                else { alert("Şu an için sisteme tanımlanmış bir canlı ders linki bulunmuyor."); }
+
+
+
+
+       function openLiveClassStudent() {
+            if (!loggedInStudent) {
+                alert("Canlı derse katılmak için önce giriş yapmalısınız.");
+                return;
             }
-        }
 
-function openStudyRoom() {
-            if(sysSettings.studyLink && sysSettings.studyLink.trim() !== "") { 
-                window.open(sysSettings.studyLink, '_blank'); 
-            } else { 
-                alert("Şu an için sisteme tanımlanmış bir sessiz etüt odası (kütüphane) linki bulunmuyor. Lütfen Sistem Ayarları'ndan ekleyin."); 
-            }
-        }
-
-
-
-
-
-        function openLiveClassStudent() {
-            const today = new Date();
-            const currentMins = today.getHours() * 60 + today.getMinutes();
-            const dateStr = today.getDate() + ' ' + monthNames[today.getMonth()];
-            const todayISO = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-
-            const myAptsToday = sysAppointments.filter(a =>
-                (a.dateISO ? a.dateISO === todayISO : a.date === dateStr) &&
+            const now = Date.now();
+            const myApts = sysAppointments.filter(a =>
                 a.attendees && a.attendees.includes(loggedInStudent.id)
             );
-            if(myAptsToday.length === 0) { alert("Bugün aktif dersiniz bulunmuyor."); return; }
 
-            let targetLiveLink = "";
-            let canEnter = false;
+            if (myApts.length === 0) {
+                alert("Kayıtlı aktif bir ders randevunuz bulunmuyor. Önce 'Ders Randevusu Al' sekmesinden saat seçebilirsiniz.");
+                return;
+            }
 
-            // Zamanı gelen aktif dersi ve o dersin hocasını tespit et
-            for(let apt of myAptsToday) {
-                const [aptH, aptM] = apt.time.split(':').map(Number);
-                const aptTotalMins = aptH * 60 + aptM; 
-                
-                // Ders saatinden 15 dk önce başlar, 75 dk sonra biter
-                if(currentMins >= (aptTotalMins - 15) && currentMins <= (aptTotalMins + 75)) { 
-                    canEnter = true; 
-                    
-                   // Aktif dersin hocasını bul ve linkini al (teacherId boş eski kayıtlarda kurucu linkini kullan)
-                    if (!apt.teacherId || apt.teacherId === "furkan_admin") {
-                        targetLiveLink = sysSettings.liveLink;
-                    } else {
-                        const aptTeacher = sysTeachers.find(t => t.id === apt.teacherId);
-                        if (aptTeacher) targetLiveLink = aptTeacher.liveLink;
-                    }
-                    break; 
+            let activeApt = null;
+            for (const apt of myApts) {
+                const aptTime = getAppointmentTimestamp(apt);
+                // Ders saatinden 15 dk önce açılır, başlangıçtan 75 dk sonrasına kadar açık kalır
+                if (now >= (aptTime - 15 * 60 * 1000) && now <= (aptTime + 75 * 60 * 1000)) {
+                    activeApt = apt;
+                    break;
                 }
             }
 
-            if(canEnter) { 
-                if (!targetLiveLink || targetLiveLink.trim() === "") { 
-                    alert("Uyarı: Derse gireceğiniz hocanız henüz kişisel Canlı Ders linkini sisteme eklememiş."); 
-                } else {
-                    window.open(targetLiveLink, '_blank'); 
-                }
-            } else { 
-                alert("Derse sadece saatinden 15 dk önce ve bitimine kadar girebilirsiniz."); 
+            if (!activeApt) {
+                alert("Derse sadece randevu saatinizden 15 dakika önce ve ders bitimine kadar girebilirsiniz.");
+                return;
             }
+
+            const targetTeacherId = activeApt.teacherId || "furkan_admin";
+            openBalMathLiveClass("room_" + targetTeacherId);
         }
+
+
 
 // --- GÜNCELLENMİŞ: ÖĞRENCİ ÇÖZÜM ARŞİVLEME MOTORU ---
      function updateStudentSolutionBadge() {
@@ -6944,12 +6938,11 @@ function adminDeleteSolution(id) {
                 if (pendingTasksCount > 0) {
                     taskBadge.innerText = pendingTasksCount;
                     taskBadge.classList.remove('hidden');
-                } 
-                if (typeof updateStudentDashboardStats === 'function') updateStudentDashboardStats();
-                else {
+                } else {
                     taskBadge.classList.add('hidden');
                 }
             }
+            if (typeof updateStudentDashboardStats === 'function') updateStudentDashboardStats();
             
             if(myTasks.length === 0) {
                 listEl.innerHTML = `
@@ -7207,7 +7200,1580 @@ function adminDeleteSolution(id) {
 
 
 
-        
+// =========================================================================
+// BALMATH CANLI SINIF (1-3 KİŞİ WebRTC) + GELİŞMİŞ MATEMATİK TAHTASI (P1)
+// =========================================================================
+const BM_ICE_SERVERS = {
+    iceServers: [
+        { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] }
+    ]
+};
+
+const bmInkCanvas = document.createElement('canvas');
+bmInkCanvas.width = 1600;
+bmInkCanvas.height = 1000;
+
+let bmLiveState = {
+    active: false,
+    roomId: null,
+    myUid: null,
+    myName: '',
+    mySessionId: null,
+    isStaff: false,
+    // Medya
+    localStream: null,
+    screenStream: null,
+    micEnabled: true,
+    camEnabled: true,
+    audioOnly: false,
+    videosHidden: false,
+    peers: {},
+    unsubs: [],
+    heartbeatTimer: null,
+    lessonTimerInterval: null,
+    startedAt: null,
+    // Tahta
+    allowStudentDraw: false,
+    bgMode: 'grid',       // 'grid' | 'coord' | 'plain' | 'dark'
+    totalPages: 1,
+    teacherPage: 1,
+    viewPage: 1,
+    followTeacher: true,
+    pageImages: {},       // pageNum -> { data, x, y, scale, rot, imgObj }
+    strokes: [],
+    redoStack: {},        // pageNum -> [strokeObj, ...]
+    deletingIds: new Set(),
+    // Aktif Araç
+    tool: 'pen',          // 'pen' | 'highlighter' | 'eraser' | 'strokeEraser' | 'line' | 'dashed' | 'arrow' | 'rect' | 'circle' | 'triangle' | 'laser' | 'moveImage'
+    lastShape: 'line',
+    color: '#0f172a',
+    width: 3.8,
+    eraserSize: 34,
+    penOnly: false,
+    // Çizim / Sürükleme / Lazer
+    isDrawing: false,
+    currentStroke: null,
+    dragImgState: null,
+    laser: null,
+    laserTimeout: null,
+    lastLaserSend: 0,
+    eventsBound: false
+};
+
+
+function clearWbCanvasDisplay() {
+    const canvas = document.getElementById('bm-wb-canvas');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    const inkCtx = bmInkCanvas.getContext('2d');
+    inkCtx.clearRect(0, 0, bmInkCanvas.width, bmInkCanvas.height);
+
+    const localVid = document.getElementById('bm-local-video');
+    if (localVid) localVid.srcObject = null;
+
+    const timerEl = document.getElementById('bm-live-timer');
+    if (timerEl) timerEl.innerText = '00:00';
+    const pageLbl = document.getElementById('bm-page-label');
+    if (pageLbl) pageLbl.innerText = '1/1';
+    const countEl = document.getElementById('bm-live-count');
+    if (countEl) countEl.innerText = '1/3';
+    document.getElementById('bm-q-controls')?.classList.add('hidden');
+}
+
+
+async function openBalMathLiveClass(customRoomId = null) {
+    const authUser = auth.currentUser;
+    if (!authUser) {
+        alert("Canlı sınıfa katılmak için önce oturum açmalısınız.");
+        return;
+    }
+
+    // Önceki oturumdan kalan dinleyici veya bağlantıları kesin olarak temizle
+    if (bmLiveState.heartbeatTimer) { clearInterval(bmLiveState.heartbeatTimer); bmLiveState.heartbeatTimer = null; }
+    if (bmLiveState.lessonTimerInterval) { clearInterval(bmLiveState.lessonTimerInterval); bmLiveState.lessonTimerInterval = null; }
+    if (bmLiveState.laserTimeout) { clearTimeout(bmLiveState.laserTimeout); bmLiveState.laserTimeout = null; }
+    bmLiveState.unsubs.forEach(u => { try { u(); } catch (_) {} });
+    bmLiveState.unsubs = [];
+    Object.keys(bmLiveState.peers).forEach(uid => cleanupBmPeer(uid));
+
+    const isStaff = !!(isFounderAdmin || loggedInTeacher);
+    const myName = isFounderAdmin
+        ? "Furkan Hoca"
+        : (loggedInTeacher ? loggedInTeacher.name : (loggedInStudent ? loggedInStudent.name : "Katılımcı"));
+
+    let roomId = customRoomId;
+    if (!roomId) {
+        if (isFounderAdmin) roomId = "room_furkan_admin";
+        else if (loggedInTeacher && loggedInTeacher.id) roomId = "room_" + loggedInTeacher.id;
+        else if (loggedInStudent) {
+            const tid = loggedInStudent.mathTeacherId || loggedInStudent.coachId || "furkan_admin";
+            roomId = "room_" + tid;
+        } else {
+            roomId = "room_" + authUser.uid;
+        }
+    }
+
+    bmLiveState.active = true;
+    bmLiveState.roomId = roomId;
+    bmLiveState.myUid = authUser.uid;
+    bmLiveState.myName = myName;
+    bmLiveState.mySessionId = Math.random().toString(36).substring(2, 9);
+    bmLiveState.isStaff = isStaff;
+    bmLiveState.strokes = [];
+    bmLiveState.pageImages = {};
+    bmLiveState.redoStack = {};
+    bmLiveState.deletingIds.clear();
+    bmLiveState.currentStroke = null;
+    bmLiveState.dragImgState = null;
+    bmLiveState.isDrawing = false;
+    bmLiveState.bgMode = 'grid';
+    bmLiveState.allowStudentDraw = false;
+    bmLiveState.viewPage = 1;
+    bmLiveState.teacherPage = 1;
+    bmLiveState.totalPages = 1;
+    bmLiveState.followTeacher = true;
+    bmLiveState.audioOnly = false;
+    bmLiveState.videosHidden = false;
+    bmLiveState.tool = 'pen';
+    bmLiveState.startedAt = null;
+    bmLiveState.laser = null;
+
+    // Modal açılmadan önce eski hocanın tahtasını ve video karesini kesin sil
+    clearWbCanvasDisplay();
+    document.getElementById('bm-remote-videos').innerHTML = '';
+
+    document.getElementById('balmath-live-modal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('bm-local-label').innerText = myName + " (Sen)";
+    document.getElementById('bm-teacher-tools').classList.toggle('hidden', !isStaff);
+    document.getElementById('bm-btn-addpage')?.classList.toggle('hidden', !isStaff);
+    document.getElementById('bm-btn-clear-page')?.classList.toggle('hidden', !isStaff);
+    document.getElementById('bm-btn-follow')?.classList.toggle('hidden', isStaff);
+    document.getElementById('bm-videos-panel')?.classList.remove('hidden');
+    setBmStatus("Bağlanıyor...");
+    updateWbToolHighlights();
+
+    if (!bmLiveState.eventsBound) {
+        bindWbCanvasEvents();
+        bmLiveState.eventsBound = true;
+    }
+
+    // 1. Kamera & Mikrofon
+    try {
+        bmLiveState.localStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 640 }, height: { ideal: 360 }, facingMode: "user" },
+            audio: { echoCancellation: true, noiseSuppression: true }
+        });
+        bmLiveState.micEnabled = true;
+        bmLiveState.camEnabled = true;
+    } catch (e1) {
+        try {
+            bmLiveState.localStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+            bmLiveState.micEnabled = true;
+            bmLiveState.camEnabled = false;
+        } catch (e2) {
+            bmLiveState.localStream = new MediaStream();
+            bmLiveState.micEnabled = false;
+            bmLiveState.camEnabled = false;
+        }
+    }
+
+    document.getElementById('bm-local-video').srcObject = bmLiveState.localStream;
+    updateBmMediaButtons();
+
+    const roomRef = db.collection("live_rooms").doc(roomId);
+
+    // 2. Öğretmen sadece KENDİ odasını başlatır
+    if (isStaff) {
+        try {
+            const existingSnap = await roomRef.get();
+            const existing = existingSnap.exists ? existingSnap.data() : {};
+            const [strokesCheck, pagesCheck] = await Promise.all([
+                roomRef.collection("strokes").limit(1).get().catch(() => ({ empty: true })),
+                roomRef.collection("pages").limit(1).get().catch(() => ({ empty: true }))
+            ]);
+            const hasOldContent = !strokesCheck.empty || !pagesCheck.empty || (existing.totalPages || 1) > 1;
+            const now = Date.now();
+
+            let startFresh = true;
+            if (existing.active && hasOldContent) {
+                startFresh = confirm(
+                    "Kendi odanızda önceki dersten kalan çizim/sayfa bulundu.\n\n" +
+                    "• TAMAM: Sıfırdan temiz yeni ders başlat\n" +
+                    "• İPTAL: Kaldığınız yerden devam et"
+                );
+            }
+
+            if (startFresh) {
+                setBmStatus("Tahta sıfırlanıyor...");
+                await resetBalMathRoomData(roomId);
+                bmLiveState.startedAt = now;
+                bmLiveState.bgMode = 'grid';
+                bmLiveState.allowStudentDraw = false;
+                bmLiveState.viewPage = 1;
+                bmLiveState.teacherPage = 1;
+                bmLiveState.totalPages = 1;
+                await roomRef.set({
+                    active: true,
+                    teacherName: myName,
+                    bgMode: 'grid',
+                    allowStudentDraw: false,
+                    currentPage: 1,
+                    totalPages: 1,
+                    startedAt: now,
+                    laser: null,
+                    updatedAt: now
+                }, { merge: true });
+            } else {
+                bmLiveState.viewPage = existing.currentPage || 1;
+                bmLiveState.startedAt = existing.startedAt || now;
+                await roomRef.set({
+                    active: true,
+                    teacherName: myName,
+                    startedAt: existing.startedAt || now,
+                    updatedAt: now
+                }, { merge: true });
+            }
+        } catch (err) {
+            console.error("Canlı oda başlatma hatası:", err);
+            alert("Canlı ders odası başlatılamadı (Yetki veya bağlantı hatası): " + (err.message || err));
+            await closeBalMathLiveClass(true);
+            return;
+        }
+    }
+
+    // 3. Katılımcı varlığı (heartbeat)
+    const myPartRef = roomRef.collection("participants").doc(authUser.uid);
+    const writePresence = () => myPartRef.set({
+        uid: authUser.uid,
+        name: myName,
+        role: isStaff ? 'teacher' : 'student',
+        sessionId: bmLiveState.mySessionId,
+        lastSeen: Date.now()
+    }, { merge: true }).catch(() => {});
+
+    await writePresence();
+    bmLiveState.heartbeatTimer = setInterval(writePresence, 15000);
+
+    // Ders kronometresi
+    bmLiveState.lessonTimerInterval = setInterval(updateBmLessonTimer, 1000);
+
+    // 4. Oda ayarlarını, sayfayı ve lazer işaretçiyi dinle
+    bmLiveState.unsubs.push(
+        roomRef.onSnapshot((doc) => {
+            if (!doc.exists) {
+                setBmStatus("Öğretmen bekleniyor...");
+                return;
+            }
+            const data = doc.data();
+            bmLiveState.allowStudentDraw = !!data.allowStudentDraw;
+            bmLiveState.bgMode = data.bgMode || 'grid';
+            bmLiveState.totalPages = Math.max(1, data.totalPages || 1);
+            bmLiveState.teacherPage = Math.max(1, data.currentPage || 1);
+            if (data.startedAt) bmLiveState.startedAt = data.startedAt;
+
+            if (!bmLiveState.isStaff && bmLiveState.followTeacher) {
+                bmLiveState.viewPage = bmLiveState.teacherPage;
+            } else if (bmLiveState.isStaff && !bmLiveState.viewPage) {
+                bmLiveState.viewPage = bmLiveState.teacherPage;
+            }
+
+            // Lazer işaretçi
+            if (data.laser && data.laser.t && (Date.now() - data.laser.t < 2000)) {
+                if (data.laser.uid !== bmLiveState.myUid || !bmLiveState.laser || data.laser.t > bmLiveState.laser.t) {
+                    bmLiveState.laser = data.laser;
+                    scheduleLaserFade();
+                }
+            }
+
+            updateWbUiFromRoom();
+            updateBmLessonTimer();
+            renderWbCanvas();
+            setBmStatus(data.active ? `${data.teacherName || myName} · Canlı` : "Oda Hazır");
+        })
+    );
+
+    // 5. Sayfa bazlı soru fotoğraflarını dinle
+    bmLiveState.unsubs.push(
+        roomRef.collection("pages").onSnapshot((snap) => {
+            const nextMap = {};
+            snap.forEach(doc => {
+                const pNum = parseInt(doc.id.replace('page_', ''), 10);
+                if (isNaN(pNum)) return;
+                const d = doc.data();
+                if (!d.data) return;
+                const prev = bmLiveState.pageImages[pNum];
+                if (prev && prev.data === d.data && prev.imgObj) {
+                    nextMap[pNum] = { ...d, imgObj: prev.imgObj };
+                } else {
+                    const entry = { ...d, imgObj: null };
+                    const img = new Image();
+                    if (!d.data.startsWith('data:')) img.crossOrigin = 'anonymous';
+                    img.onload = () => {
+                        entry.imgObj = img;
+                        renderWbCanvas();
+                    };
+                    img.src = d.data;
+                    nextMap[pNum] = entry;
+                }
+            });
+            bmLiveState.pageImages = nextMap;
+            updateQuestionControlsUi();
+            renderWbCanvas();
+        })
+    );
+
+    // 6. Tahta çizimlerini dinle
+    bmLiveState.unsubs.push(
+        roomRef.collection("strokes").orderBy("createdAt", "asc").onSnapshot((snap) => {
+            bmLiveState.strokes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderWbCanvas();
+        })
+    );
+
+    // 7. Katılımcıları dinle & WebRTC kur (en fazla 3 kişi)
+    bmLiveState.unsubs.push(
+        roomRef.collection("participants").onSnapshot((snap) => {
+            const now = Date.now();
+            const activeOthers = [];
+            snap.forEach(doc => {
+                const p = doc.data();
+                if (now - (p.lastSeen || 0) < 50000 && p.uid !== bmLiveState.myUid) {
+                    activeOthers.push(p);
+                }
+            });
+
+            const allowedOthers = activeOthers.slice(0, 2);
+            document.getElementById('bm-live-count').innerText = `${1 + allowedOthers.length}/3`;
+
+            const activeIds = new Set(allowedOthers.map(p => p.uid));
+            Object.keys(bmLiveState.peers).forEach(uid => {
+                if (!activeIds.has(uid)) cleanupBmPeer(uid);
+            });
+
+            allowedOthers.forEach(remote => {
+                const existing = bmLiveState.peers[remote.uid];
+                if (existing && existing.sessionId !== remote.sessionId) cleanupBmPeer(remote.uid);
+                if (!bmLiveState.peers[remote.uid]) connectToBmPeer(roomRef, remote);
+            });
+        })
+    );
+
+    renderWbCanvas();
+}
+
+function connectToBmPeer(roomRef, remote) {
+    const myKey = `${bmLiveState.myUid}_${bmLiveState.mySessionId}`;
+    const remoteKey = `${remote.uid}_${remote.sessionId}`;
+    const pairId = [myKey, remoteKey].sort().join('__');
+    const isOfferer = bmLiveState.myUid < remote.uid;
+
+    const pc = new RTCPeerConnection(BM_ICE_SERVERS);
+    const peerObj = { pc, unsubs: [], queue: [], sessionId: remote.sessionId };
+    bmLiveState.peers[remote.uid] = peerObj;
+
+    if (bmLiveState.localStream) {
+        bmLiveState.localStream.getTracks().forEach(track => pc.addTrack(track, bmLiveState.localStream));
+    }
+
+    const remoteStream = new MediaStream();
+    pc.ontrack = (event) => {
+        event.streams[0].getTracks().forEach(t => remoteStream.addTrack(t));
+        attachRemoteVideo(remote.uid, remote.name, remoteStream);
+    };
+
+    const connRef = roomRef.collection("connections").doc(pairId);
+    const myCandCol = connRef.collection(isOfferer ? "offerCandidates" : "answerCandidates");
+    const remoteCandCol = connRef.collection(isOfferer ? "answerCandidates" : "offerCandidates");
+
+    pc.onicecandidate = (event) => {
+        if (event.candidate) myCandCol.add(event.candidate.toJSON()).catch(() => {});
+    };
+
+    const flushCandidates = async () => {
+        while (peerObj.queue.length > 0 && pc.remoteDescription) {
+            const c = peerObj.queue.shift();
+            await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+        }
+    };
+
+    peerObj.unsubs.push(
+        remoteCandCol.onSnapshot((snap) => {
+            snap.docChanges().forEach(change => {
+                if (change.type === 'added') {
+                    const data = change.doc.data();
+                    if (pc.remoteDescription) pc.addIceCandidate(new RTCIceCandidate(data)).catch(() => {});
+                    else peerObj.queue.push(data);
+                }
+            });
+        })
+    );
+
+    if (isOfferer) {
+        pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true })
+            .then(offer => pc.setLocalDescription(offer).then(() => offer))
+            .then(offer => connRef.set({ offer: { type: offer.type, sdp: offer.sdp }, createdAt: Date.now() }))
+            .catch(err => console.error("Offer hatası:", err));
+
+        peerObj.unsubs.push(
+            connRef.onSnapshot(async (doc) => {
+                const data = doc.data();
+                if (data && data.answer && !pc.currentRemoteDescription) {
+                    await pc.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(() => {});
+                    await flushCandidates();
+                }
+            })
+        );
+    } else {
+        peerObj.unsubs.push(
+            connRef.onSnapshot(async (doc) => {
+                const data = doc.data();
+                if (data && data.offer && !pc.currentRemoteDescription) {
+                    try {
+                        await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+                        await flushCandidates();
+                        const answer = await pc.createAnswer();
+                        await pc.setLocalDescription(answer);
+                        await connRef.update({ answer: { type: answer.type, sdp: answer.sdp } });
+                    } catch (err) {
+                        console.error("Answer hatası:", err);
+                    }
+                }
+            })
+        );
+    }
+}
+
+function attachRemoteVideo(uid, name, stream) {
+    const container = document.getElementById('bm-remote-videos');
+    let box = document.getElementById('bm-peer-box-' + uid);
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'bm-peer-box-' + uid;
+        box.className = 'relative flex-shrink-0 w-40 lg:w-full h-full lg:h-36 bg-slate-900 rounded-xl overflow-hidden border border-slate-700';
+        box.innerHTML = `<video autoplay playsinline class="w-full h-full object-cover"></video>
+                         <span class="absolute bottom-1 left-1.5 text-[11px] bg-black/65 px-2 py-0.5 rounded"></span>`;
+        container.appendChild(box);
+    }
+    box.querySelector('video').srcObject = stream;
+    box.querySelector('span').innerText = name || "Katılımcı";
+}
+
+function cleanupBmPeer(uid) {
+    const p = bmLiveState.peers[uid];
+    if (!p) return;
+    p.unsubs.forEach(u => { try { u(); } catch (_) {} });
+    try { p.pc.close(); } catch (_) {}
+    delete bmLiveState.peers[uid];
+    document.getElementById('bm-peer-box-' + uid)?.remove();
+}
+
+async function resetBalMathRoomData(roomId) {
+    if (!roomId) return;
+    const roomRef = db.collection("live_rooms").doc(roomId);
+
+    const deleteCollectionDocs = async (colRef) => {
+        const snap = await colRef.get();
+        if (snap.empty) return;
+        const docs = snap.docs;
+        for (let i = 0; i < docs.length; i += 400) {
+            const batch = db.batch();
+            docs.slice(i, i + 400).forEach(d => batch.delete(d.ref));
+            await batch.commit();
+        }
+    };
+
+    await Promise.all([
+        deleteCollectionDocs(roomRef.collection("strokes")),
+        deleteCollectionDocs(roomRef.collection("pages"))
+    ]).catch(err => console.warn("Tahta temizleme uyarısı:", err));
+
+    await roomRef.set({
+        active: false,
+        currentPage: 1,
+        totalPages: 1,
+        bgMode: 'grid',
+        allowStudentDraw: false,
+        startedAt: null,
+        laser: null,
+        updatedAt: Date.now()
+    }, { merge: true }).catch(() => {});
+}
+
+async function closeBalMathLiveClass(silent = false) {
+    if (!bmLiveState.active) return;
+
+    let shouldResetOnClose = false;
+    if (!silent && bmLiveState.isStaff && bmLiveState.roomId) {
+        shouldResetOnClose = confirm(
+            "Dersi tamamen bitirip tahtayı ve süreyi sıfırlamak istiyor musunuz?\n\n" +
+            "• TAMAM: Dersi bitir ve sıfırla (sonraki ders temiz başlar)\n" +
+            "• İPTAL: Tahtayı koruyarak sadece çık"
+        );
+    }
+
+    const closingRoomId = bmLiveState.roomId;
+    const closingUid = bmLiveState.myUid;
+
+    bmLiveState.active = false;
+    closeWbPopovers();
+
+    if (bmLiveState.heartbeatTimer) { clearInterval(bmLiveState.heartbeatTimer); bmLiveState.heartbeatTimer = null; }
+    if (bmLiveState.lessonTimerInterval) { clearInterval(bmLiveState.lessonTimerInterval); bmLiveState.lessonTimerInterval = null; }
+    if (bmLiveState.laserTimeout) { clearTimeout(bmLiveState.laserTimeout); bmLiveState.laserTimeout = null; }
+
+    bmLiveState.unsubs.forEach(u => { try { u(); } catch (_) {} });
+    bmLiveState.unsubs = [];
+
+    Object.keys(bmLiveState.peers).forEach(uid => cleanupBmPeer(uid));
+
+    if (bmLiveState.localStream) { bmLiveState.localStream.getTracks().forEach(t => t.stop()); bmLiveState.localStream = null; }
+    if (bmLiveState.screenStream) { bmLiveState.screenStream.getTracks().forEach(t => t.stop()); bmLiveState.screenStream = null; }
+
+    if (closingRoomId && closingUid) {
+        await db.collection("live_rooms").doc(closingRoomId)
+            .collection("participants").doc(closingUid).delete().catch(() => {});
+    }
+
+    if (shouldResetOnClose && closingRoomId) {
+        await resetBalMathRoomData(closingRoomId);
+    }
+
+    bmLiveState.startedAt = null;
+    bmLiveState.laser = null;
+    bmLiveState.strokes = [];
+    bmLiveState.pageImages = {};
+    bmLiveState.redoStack = {};
+    bmLiveState.roomId = null;
+    bmLiveState.currentStroke = null;
+    bmLiveState.bgMode = 'grid';
+    clearWbCanvasDisplay();
+    const timerEl = document.getElementById('bm-live-timer');
+    if (timerEl) timerEl.innerText = '00:00';
+
+    document.getElementById('bm-remote-videos').innerHTML = '';
+    document.getElementById('balmath-live-modal').classList.add('hidden');
+    document.body.style.overflow = '';
+}
+
+// ---------------- MEDYA & ÜST ÇUBUK KONTROLLERİ ----------------
+function setBmStatus(txt) {
+    const el = document.getElementById('bm-live-status');
+    if (el) el.innerText = txt;
+}
+
+function updateBmLessonTimer() {
+    const el = document.getElementById('bm-live-timer');
+    if (!el || !bmLiveState.startedAt) return;
+    const sec = Math.max(0, Math.floor((Date.now() - bmLiveState.startedAt) / 1000));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const pad = n => String(n).padStart(2, '0');
+    el.innerText = h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+
+function updateBmMediaButtons() {
+    const micBtn = document.getElementById('bm-btn-mic');
+    const camBtn = document.getElementById('bm-btn-cam');
+    const aoBtn = document.getElementById('bm-btn-audioonly');
+    if (micBtn) {
+        micBtn.innerText = bmLiveState.micEnabled ? "🎤 Açık" : "🔇 Kapalı";
+        micBtn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${bmLiveState.micEnabled ? 'bg-slate-800 hover:bg-slate-700' : 'bg-red-900/80 hover:bg-red-800'}`;
+    }
+    if (camBtn) {
+        camBtn.innerText = bmLiveState.camEnabled ? "📷 Açık" : "🚫 Kapalı";
+        camBtn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${bmLiveState.camEnabled ? 'bg-slate-800 hover:bg-slate-700' : 'bg-red-900/80 hover:bg-red-800'}`;
+    }
+    if (aoBtn) {
+        aoBtn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${bmLiveState.audioOnly ? 'bg-amber-600 text-white' : 'bg-slate-800 hover:bg-slate-700'}`;
+    }
+}
+
+function toggleBmMic() {
+    const tracks = bmLiveState.localStream?.getAudioTracks() || [];
+    if (!tracks.length) return alert("Mikrofon bulunamadı veya izin verilmedi.");
+    bmLiveState.micEnabled = !bmLiveState.micEnabled;
+    tracks.forEach(t => t.enabled = bmLiveState.micEnabled);
+    updateBmMediaButtons();
+}
+
+function toggleBmCam() {
+    const tracks = bmLiveState.localStream?.getVideoTracks() || [];
+    if (!tracks.length) return alert("Kamera bulunamadı veya izin verilmedi.");
+    bmLiveState.camEnabled = !bmLiveState.camEnabled;
+    if (bmLiveState.camEnabled) bmLiveState.audioOnly = false;
+    tracks.forEach(t => t.enabled = bmLiveState.camEnabled);
+    updateBmMediaButtons();
+}
+
+function toggleBmAudioOnly() {
+    bmLiveState.audioOnly = !bmLiveState.audioOnly;
+    const tracks = bmLiveState.localStream?.getVideoTracks() || [];
+    if (bmLiveState.audioOnly) {
+        bmLiveState.camEnabled = false;
+        tracks.forEach(t => t.enabled = false);
+        bmLiveState.videosHidden = true;
+    } else {
+        bmLiveState.videosHidden = false;
+    }
+    applyVideosPanelVisibility();
+    updateBmMediaButtons();
+}
+
+function toggleBmVideosPanel() {
+    bmLiveState.videosHidden = !bmLiveState.videosHidden;
+    applyVideosPanelVisibility();
+}
+
+function applyVideosPanelVisibility() {
+    const panel = document.getElementById('bm-videos-panel');
+    const btn = document.getElementById('bm-btn-toggle-videos');
+    if (panel) panel.classList.toggle('hidden', bmLiveState.videosHidden);
+    if (btn) btn.innerText = bmLiveState.videosHidden ? "👁️ Kameraları Göster" : "👁️ Kameraları Gizle";
+}
+
+async function toggleBmScreenShare() {
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+        alert("Bu cihaz/tarayıcı ekran paylaşımını desteklemiyor. Tablette 'Soru ▾' menüsünden görsel ekleyebilirsiniz.");
+        return;
+    }
+    if (bmLiveState.screenStream) { stopBmScreenShare(); return; }
+    try {
+        const sStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        bmLiveState.screenStream = sStream;
+        const screenTrack = sStream.getVideoTracks()[0];
+        replaceOutgoingVideoTrack(screenTrack);
+        document.getElementById('bm-local-video').srcObject = sStream;
+        document.getElementById('bm-btn-screen').innerText = "⏹️ Paylaşımı Bitir";
+        screenTrack.onended = () => stopBmScreenShare();
+    } catch (_) {}
+}
+
+function stopBmScreenShare() {
+    if (bmLiveState.screenStream) { bmLiveState.screenStream.getTracks().forEach(t => t.stop()); bmLiveState.screenStream = null; }
+    const camTrack = bmLiveState.localStream?.getVideoTracks()[0];
+    if (camTrack) replaceOutgoingVideoTrack(camTrack);
+    document.getElementById('bm-local-video').srcObject = bmLiveState.localStream;
+    const btn = document.getElementById('bm-btn-screen');
+    if (btn) btn.innerText = "🖥️ Ekran";
+}
+
+function replaceOutgoingVideoTrack(newTrack) {
+    Object.values(bmLiveState.peers).forEach(({ pc }) => {
+        const sender = pc.getSenders().find(s => s.track && s.track.kind === 'video');
+        if (sender) sender.replaceTrack(newTrack).catch(() => {});
+    });
+}
+
+// ---------------- KATMANLI ARAÇ ÇUBUĞU & SEÇİMLER ----------------
+function closeWbPopovers() {
+    document.querySelectorAll('.bm-wb-popover').forEach(p => p.classList.add('hidden'));
+}
+
+function toggleWbPopover(id) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    const wasHidden = target.classList.contains('hidden');
+    closeWbPopovers();
+    if (wasHidden) target.classList.remove('hidden');
+}
+
+function onWbToolClick(tool, popoverId) {
+    if (bmLiveState.tool === tool) {
+        toggleWbPopover(popoverId);
+    } else {
+        selectWbTool(tool);
+        closeWbPopovers();
+    }
+}
+
+function selectWbTool(tool) {
+    bmLiveState.tool = tool;
+    updateWbToolHighlights();
+}
+
+function selectWbHighlighter() {
+    bmLiveState.tool = 'highlighter';
+    closeWbPopovers();
+    updateWbToolHighlights();
+}
+
+function selectWbShape(shapeType) {
+    bmLiveState.lastShape = shapeType;
+    bmLiveState.tool = shapeType;
+    closeWbPopovers();
+    updateWbToolHighlights();
+}
+
+function setWbColor(hex) {
+    bmLiveState.color = hex;
+    if (bmLiveState.tool === 'eraser' || bmLiveState.tool === 'strokeEraser' || bmLiveState.tool === 'moveImage' || bmLiveState.tool === 'laser') {
+        bmLiveState.tool = 'pen';
+    }
+    const dot = document.getElementById('bm-pen-dot');
+    if (dot) dot.style.background = hex;
+    closeWbPopovers();
+    updateWbToolHighlights();
+}
+
+function setWbWidth(w) {
+    bmLiveState.width = w;
+    if (bmLiveState.tool !== 'pen' && !['line', 'dashed', 'arrow', 'rect', 'circle', 'triangle'].includes(bmLiveState.tool)) {
+        bmLiveState.tool = 'pen';
+    }
+    closeWbPopovers();
+    updateWbToolHighlights();
+}
+
+function setWbEraserSize(sz) {
+    bmLiveState.eraserSize = sz;
+    bmLiveState.tool = 'eraser';
+    closeWbPopovers();
+    updateWbToolHighlights();
+}
+
+function toggleWbPenOnly() {
+    bmLiveState.penOnly = !bmLiveState.penOnly;
+    const btn = document.getElementById('bm-btn-penonly');
+    if (btn) {
+        btn.innerText = bmLiveState.penOnly ? "✒️ Sadece Kalem ✓" : "✒️ Sadece Kalem";
+        btn.className = `px-2 py-1.5 rounded-lg font-semibold ${bmLiveState.penOnly ? 'bg-emerald-600 text-white' : 'bg-slate-800 hover:bg-slate-700'}`;
+    }
+}
+
+function updateWbToolHighlights() {
+    const t = bmLiveState.tool;
+    const isShape = ['line', 'dashed', 'arrow', 'rect', 'circle', 'triangle'].includes(t);
+    const setBtn = (id, active, activeCls = 'bg-blue-600 text-white') => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('bg-blue-600', 'bg-amber-600', 'bg-red-600', 'bg-slate-800', 'hover:bg-slate-700');
+        if (active) el.classList.add(...activeCls.split(' '));
+        else el.classList.add('bg-slate-800', 'hover:bg-slate-700');
+    };
+
+    setBtn('bm-tool-pen', t === 'pen');
+    setBtn('bm-tool-highlighter', t === 'highlighter', 'bg-amber-600 text-white');
+    setBtn('bm-tool-eraser', t === 'eraser' || t === 'strokeEraser');
+    setBtn('bm-tool-shape', isShape);
+    setBtn('bm-tool-laser', t === 'laser', 'bg-red-600 text-white');
+
+    const eraserBtn = document.getElementById('bm-tool-eraser');
+    if (eraserBtn) {
+        if (t === 'strokeEraser') eraserBtn.innerText = "⚡ Çizgi Silgisi ▾";
+        else if (t === 'eraser') eraserBtn.innerText = "🧽 Hassas Silgi ▾";
+        else eraserBtn.innerText = "🧽 Silgi ▾";
+    }
+
+    const shapeNames = { line: '📏 Çizgi', dashed: '┄ Kesikli', arrow: '➡️ Ok', triangle: '🔺 Üçgen', rect: '▭ Dikdörtgen', circle: '⭕ Çember' };
+    const shapeBtn = document.getElementById('bm-tool-shape');
+    if (shapeBtn) shapeBtn.innerText = (isShape ? shapeNames[t] : '📐 Şekil') + ' ▾';
+
+    const hintBanner = document.getElementById('bm-wb-hint-banner');
+    const hintText = document.getElementById('bm-wb-hint-text');
+    if (hintBanner && hintText) {
+        if (t === 'moveImage') {
+            hintText.innerText = "✋ Soruyu sürükleyip istediğiniz köşeye yerleştirin";
+            hintBanner.classList.remove('hidden');
+        } else if (t === 'laser') {
+            hintText.innerText = "🔴 Lazer İşaretçi Aktif (Tahtada gezdirerek gösterin)";
+            hintBanner.classList.remove('hidden');
+        } else {
+            hintBanner.classList.add('hidden');
+        }
+    }
+
+    const canvas = document.getElementById('bm-wb-canvas');
+    if (canvas) {
+        canvas.style.cursor = t === 'moveImage' ? 'grab' : (t === 'laser' ? 'pointer' : 'crosshair');
+    }
+}
+
+// ---------------- ÇOKLU SAYFA & ODA KONTROLLERİ ----------------
+function canUserDrawOnWb() {
+    return bmLiveState.isStaff || bmLiveState.allowStudentDraw;
+}
+
+function updateWbUiFromRoom() {
+    const lockBanner = document.getElementById('bm-wb-lock-banner');
+    if (lockBanner) lockBanner.classList.toggle('hidden', canUserDrawOnWb());
+
+    const permBtn = document.getElementById('bm-btn-student-draw');
+    if (permBtn) {
+        permBtn.innerText = bmLiveState.allowStudentDraw ? "🔓 Öğrenci Kalemi: Açık" : "🔒 Öğrenci Kalemi";
+        permBtn.className = `px-2.5 py-1.5 rounded-lg font-semibold ${bmLiveState.allowStudentDraw ? 'bg-emerald-700 hover:bg-emerald-600' : 'bg-slate-800 hover:bg-slate-700'}`;
+    }
+
+    const pageLbl = document.getElementById('bm-page-label');
+    if (pageLbl) pageLbl.innerText = `${bmLiveState.viewPage}/${bmLiveState.totalPages}`;
+
+    const followBtn = document.getElementById('bm-btn-follow');
+    if (followBtn) {
+        followBtn.innerText = bmLiveState.followTeacher ? "🔗 Takip: Açık" : "🔓 Serbest";
+        followBtn.className = `px-2 py-1.5 rounded-lg font-semibold ${bmLiveState.followTeacher ? 'bg-emerald-800 text-emerald-100' : 'bg-slate-800 text-slate-300'}`;
+    }
+
+    updateQuestionControlsUi();
+}
+
+function changeWbPage(delta) {
+    const next = bmLiveState.viewPage + delta;
+    if (next < 1 || next > bmLiveState.totalPages) return;
+    bmLiveState.viewPage = next;
+    if (bmLiveState.isStaff && bmLiveState.roomId) {
+        db.collection("live_rooms").doc(bmLiveState.roomId).update({ currentPage: next }).catch(() => {});
+    } else {
+        bmLiveState.followTeacher = (next === bmLiveState.teacherPage);
+    }
+    if (bmLiveState.tool === 'moveImage') selectWbTool('pen');
+    updateWbUiFromRoom();
+    renderWbCanvas();
+}
+
+function addWbPage() {
+    if (!bmLiveState.isStaff || !bmLiveState.roomId) return;
+    const nextTotal = bmLiveState.totalPages + 1;
+    bmLiveState.totalPages = nextTotal;
+    bmLiveState.viewPage = nextTotal;
+    db.collection("live_rooms").doc(bmLiveState.roomId).update({
+        totalPages: nextTotal,
+        currentPage: nextTotal
+    }).catch(() => {});
+    if (bmLiveState.tool === 'moveImage') selectWbTool('pen');
+    updateWbUiFromRoom();
+    renderWbCanvas();
+}
+
+function toggleWbFollowTeacher() {
+    bmLiveState.followTeacher = !bmLiveState.followTeacher;
+    if (bmLiveState.followTeacher) bmLiveState.viewPage = bmLiveState.teacherPage;
+    updateWbUiFromRoom();
+    renderWbCanvas();
+}
+
+function toggleStudentDrawPermission() {
+    if (!bmLiveState.isStaff || !bmLiveState.roomId) return;
+    db.collection("live_rooms").doc(bmLiveState.roomId).update({
+        allowStudentDraw: !bmLiveState.allowStudentDraw
+    }).catch(() => {});
+}
+
+function setWbBgMode(mode) {
+    if (!bmLiveState.isStaff || !bmLiveState.roomId) return;
+    closeWbPopovers();
+    db.collection("live_rooms").doc(bmLiveState.roomId).update({ bgMode: mode }).catch(() => {});
+}
+
+// ---------------- SORU FOTOĞRAFI (YÜKLE, ÖĞRENCİDEN ÇEK, TAŞI, BOYUTLANDIR, DÖNDÜR) ----------------
+function getCurrentPageImg() {
+    return bmLiveState.pageImages[bmLiveState.viewPage] || null;
+}
+
+function updateQuestionControlsUi() {
+    const qBox = document.getElementById('bm-q-controls');
+    const slider = document.getElementById('bm-q-scale-slider');
+    const valLbl = document.getElementById('bm-q-scale-val');
+    const cur = getCurrentPageImg();
+    if (!qBox) return;
+    qBox.classList.toggle('hidden', !cur);
+    if (cur && slider && valLbl) {
+        const pct = Math.round((cur.scale || 0.45) * 100);
+        slider.value = pct;
+        valLbl.innerText = `%${pct}`;
+    }
+}
+
+function uploadWbQuestionImage(event) {
+    const file = event.target.files?.[0];
+    if (!file || !bmLiveState.isStaff || !bmLiveState.roomId) return;
+    processAndSetWbImageFile(file);
+    event.target.value = '';
+    closeWbPopovers();
+}
+
+function processAndSetWbImageFile(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => compressAndSaveWbImageUrl(e.target.result);
+    reader.readAsDataURL(file);
+}
+
+function compressAndSaveWbImageUrl(srcUrl) {
+    const saveDirectly = (dataStr) => {
+        if (!bmLiveState.roomId) return;
+        db.collection("live_rooms").doc(bmLiveState.roomId)
+            .collection("pages").doc(`page_${bmLiveState.viewPage}`)
+            .set({
+                data: dataStr,
+                x: 0.03,
+                y: 0.04,
+                scale: 0.45,
+                rot: 0,
+                updatedAt: Date.now()
+            }).catch(err => {
+                console.error("Soru görseli kayıt hatası:", err);
+                alert("Görsel boyutu çok büyük veya bağlantı hatası oluştu.");
+            });
+    };
+
+    const img = new Image();
+    if (!srcUrl.startsWith('data:')) img.crossOrigin = 'anonymous';
+    img.onload = () => {
+        try {
+            const maxDim = 960;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+            }
+            const off = document.createElement('canvas');
+            off.width = w; off.height = h;
+            off.getContext('2d').drawImage(img, 0, 0, w, h);
+            saveDirectly(off.toDataURL('image/jpeg', 0.72));
+        } catch (_) {
+            // Harici URL CORS nedeniyle sıkıştırılamazsa doğrudan URL'yi kaydet
+            saveDirectly(srcUrl);
+        }
+    };
+    img.onerror = () => saveDirectly(srcUrl);
+    img.src = srcUrl;
+}
+
+function previewWbQuestionScale(val) {
+    const cur = getCurrentPageImg();
+    if (!cur) return;
+    cur.scale = parseInt(val, 10) / 100;
+    const lbl = document.getElementById('bm-q-scale-val');
+    if (lbl) lbl.innerText = `%${val}`;
+    renderWbCanvas();
+}
+
+function commitWbQuestionScale(val) {
+    if (!bmLiveState.isStaff || !bmLiveState.roomId) return;
+    db.collection("live_rooms").doc(bmLiveState.roomId)
+        .collection("pages").doc(`page_${bmLiveState.viewPage}`)
+        .update({ scale: parseInt(val, 10) / 100 }).catch(() => {});
+}
+
+function rotateWbQuestionImage() {
+    const cur = getCurrentPageImg();
+    if (!cur || !bmLiveState.isStaff || !bmLiveState.roomId) return;
+    const nextRot = ((cur.rot || 0) + 90) % 360;
+    cur.rot = nextRot;
+    renderWbCanvas();
+    db.collection("live_rooms").doc(bmLiveState.roomId)
+        .collection("pages").doc(`page_${bmLiveState.viewPage}`)
+        .update({ rot: nextRot }).catch(() => {});
+}
+
+function removeWbQuestionImage() {
+    if (!bmLiveState.isStaff || !bmLiveState.roomId) return;
+    if (bmLiveState.tool === 'moveImage') selectWbTool('pen');
+    db.collection("live_rooms").doc(bmLiveState.roomId)
+        .collection("pages").doc(`page_${bmLiveState.viewPage}`)
+        .delete().catch(() => {});
+}
+
+function openWbStudentQuestionPicker() {
+    closeWbPopovers();
+    const modal = document.getElementById('bm-qpicker-modal');
+    const listEl = document.getElementById('bm-qpicker-list');
+    if (!modal || !listEl) return;
+
+    let allQ = (typeof sysQuestions !== 'undefined' && Array.isArray(sysQuestions)) ? sysQuestions : [];
+    if (loggedInTeacher) {
+        const myStudentIds = (typeof window.getFilteredStudentsForCurrentUser === 'function' ? window.getFilteredStudentsForCurrentUser() : sysStudents).map(s => s.id);
+        allQ = allQ.filter(q => myStudentIds.includes(q.studentId));
+    }
+    const imgQuestions = allQ.filter(q => q.image || q.imageUrl || q.questionImage || q.photo || q.img || q.fileUrl);
+
+    if (!imgQuestions.length) {
+        listEl.innerHTML = `<div class="col-span-full text-center text-slate-400 py-8">Sistemde görselli öğrenci sorusu bulunamadı. "Cihazdan Soru Yükle" veya Ctrl+V ile soru ekleyebilirsiniz.</div>`;
+    } else {
+        listEl.innerHTML = imgQuestions.slice(0, 20).map((q, idx) => {
+            const src = q.image || q.imageUrl || q.questionImage || q.photo || q.img || q.fileUrl;
+            const stName = q.studentName || q.name || 'Öğrenci';
+            const topic = q.subject || q.topic || q.lesson || 'Matematik Sorusu';
+            return `
+                <button type="button" onclick="pickStudentQuestionForWb(${idx})" class="text-left bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl p-2.5 flex flex-col gap-2 transition">
+                    <img src="${src}" class="w-full h-32 object-contain bg-white rounded-lg">
+                    <div>
+                        <div class="font-bold text-white truncate">${stName}</div>
+                        <div class="text-slate-400 truncate">${topic}</div>
+                    </div>
+                </button>`;
+        }).join('');
+        window._bmPickableQuestions = imgQuestions.slice(0, 20);
+    }
+    modal.classList.remove('hidden');
+}
+
+function pickStudentQuestionForWb(idx) {
+    const q = window._bmPickableQuestions?.[idx];
+    if (!q) return;
+    const src = q.image || q.imageUrl || q.questionImage || q.photo || q.img || q.fileUrl;
+    if (src) compressAndSaveWbImageUrl(src);
+    closeWbStudentQuestionPicker();
+}
+
+function closeWbStudentQuestionPicker() {
+    document.getElementById('bm-qpicker-modal')?.classList.add('hidden');
+}
+
+// ---------------- GERİ AL, İLERİ AL, TEMİZLE & DIŞA AKTAR ----------------
+async function undoWbStroke() {
+    if (!bmLiveState.roomId) return;
+    const p = bmLiveState.viewPage;
+    const pageStrokes = bmLiveState.strokes.filter(s => (s.page || 1) === p);
+    const candidates = bmLiveState.isStaff
+        ? pageStrokes
+        : pageStrokes.filter(s => s.uid === bmLiveState.myUid);
+    if (!candidates.length) return;
+    const last = candidates[candidates.length - 1];
+
+    if (!bmLiveState.redoStack[p]) bmLiveState.redoStack[p] = [];
+    const copy = { ...last };
+    delete copy.id;
+    bmLiveState.redoStack[p].push(copy);
+
+    await db.collection("live_rooms").doc(bmLiveState.roomId).collection("strokes").doc(last.id).delete().catch(() => {});
+}
+
+async function redoWbStroke() {
+    if (!bmLiveState.roomId || !canUserDrawOnWb()) return;
+    const p = bmLiveState.viewPage;
+    const stack = bmLiveState.redoStack[p];
+    if (!stack || !stack.length) return;
+    const item = stack.pop();
+    await db.collection("live_rooms").doc(bmLiveState.roomId).collection("strokes").add({
+        ...item,
+        createdAt: Date.now()
+    }).catch(() => {});
+}
+
+async function clearWbCurrentPage() {
+    if (!bmLiveState.isStaff || !bmLiveState.roomId) return;
+    const p = bmLiveState.viewPage;
+    if (!confirm(`Sayfa ${p} üzerindeki tüm çizimler temizlensin mi? (Soru fotoğrafı korunur)`)) return;
+    const toDelete = bmLiveState.strokes.filter(s => (s.page || 1) === p);
+    if (!toDelete.length) return;
+    const batch = db.batch();
+    toDelete.forEach(s => {
+        batch.delete(db.collection("live_rooms").doc(bmLiveState.roomId).collection("strokes").doc(s.id));
+    });
+    bmLiveState.redoStack[p] = [];
+    await batch.commit().catch(() => {});
+}
+
+function downloadWbImage() {
+    const canvas = document.getElementById('bm-wb-canvas');
+    if (!canvas) return;
+    const link = document.createElement('a');
+    link.download = `BalMath-Sayfa-${bmLiveState.viewPage}-${new Date().toISOString().slice(0, 10)}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+}
+
+function exportWbAllPagesPdf() {
+    const images = [];
+    const offCanvas = document.createElement('canvas');
+    offCanvas.width = 1600;
+    offCanvas.height = 1000;
+
+    for (let p = 1; p <= bmLiveState.totalPages; p++) {
+        renderWbPageToCanvas(offCanvas, p, false);
+        try {
+            images.push({ page: p, url: offCanvas.toDataURL('image/png') });
+        } catch (err) {
+            alert("Harici bağlantılı bir görsel nedeniyle PDF oluşturulamadı; sayfayı PNG olarak kaydedebilirsiniz.");
+            return;
+        }
+    }
+
+    const win = window.open('', '_blank');
+    if (!win) {
+        alert("Tarayıcı yeni pencereyi engelledi. Lütfen açılır pencerelere izin verip tekrar deneyin.");
+        return;
+    }
+    win.document.write(`
+        <!DOCTYPE html>
+        <html lang="tr">
+        <head>
+            <meta charset="UTF-8">
+            <title>BalMath Ders Notları (${new Date().toLocaleDateString('tr-TR')})</title>
+            <style>
+                @page { size: landscape; margin: 0; }
+                body { margin: 0; background: #1e293b; }
+                .page { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; page-break-after: always; background: #fff; }
+                .page img { max-width: 100%; max-height: 100%; object-fit: contain; }
+                @media print { body { background: #fff; } }
+            </style>
+        </head>
+        <body>
+            ${images.map(it => `<div class="page"><img src="${it.url}"></div>`).join('')}
+            <script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>
+        </body>
+        </html>
+    `);
+    win.document.close();
+}
+
+// ---------------- LAZER İŞARETÇİ ----------------
+function scheduleLaserFade() {
+    if (bmLiveState.laserTimeout) clearTimeout(bmLiveState.laserTimeout);
+    bmLiveState.laserTimeout = setTimeout(() => {
+        if (bmLiveState.laser && (Date.now() - bmLiveState.laser.t >= 1450)) {
+            bmLiveState.laser = null;
+            renderWbCanvas();
+        }
+    }, 1500);
+}
+
+function emitLaserPoint(pt) {
+    if (!bmLiveState.isStaff || !bmLiveState.roomId) return;
+    const now = Date.now();
+    bmLiveState.laser = { x: pt.x, y: pt.y, t: now, uid: bmLiveState.myUid };
+    scheduleLaserFade();
+    renderWbCanvas();
+
+    if (now - bmLiveState.lastLaserSend > 120) {
+        bmLiveState.lastLaserSend = now;
+        db.collection("live_rooms").doc(bmLiveState.roomId).update({
+            laser: bmLiveState.laser
+        }).catch(() => {});
+    }
+}
+
+// ---------------- ÇİZGİ SİLGİSİ (DOKUN-SİL) HESAPLAMASI ----------------
+function distPointToSeg(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+    let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+function tryStrokeEraseAt(pt) {
+    const W = 1600, H = 1000;
+    const px = pt.x * W, py = pt.y * H;
+    const threshold = 20;
+    const p = bmLiveState.viewPage;
+
+    const candidates = bmLiveState.strokes.filter(s =>
+        (s.page || 1) === p
+        && s.type !== 'eraser'
+        && !bmLiveState.deletingIds.has(s.id)
+        && (bmLiveState.isStaff || s.uid === bmLiveState.myUid)
+    );
+
+    for (const s of candidates) {
+        const pts = s.points || [];
+        if (!pts.length) continue;
+        let hit = false;
+
+        if (['rect', 'circle', 'triangle'].includes(s.type) && pts.length >= 2) {
+            const x0 = pts[0].x * W, y0 = pts[0].y * H, x1 = pts[1].x * W, y1 = pts[1].y * H;
+            if (s.type === 'rect') {
+                hit = distPointToSeg(px, py, x0, y0, x1, y0) < threshold
+                   || distPointToSeg(px, py, x1, y0, x1, y1) < threshold
+                   || distPointToSeg(px, py, x1, y1, x0, y1) < threshold
+                   || distPointToSeg(px, py, x0, y1, x0, y0) < threshold;
+            } else if (s.type === 'triangle') {
+                const mx = (x0 + x1) / 2;
+                hit = distPointToSeg(px, py, mx, y0, x0, y1) < threshold
+                   || distPointToSeg(px, py, x0, y1, x1, y1) < threshold
+                   || distPointToSeg(px, py, x1, y1, mx, y0) < threshold;
+            } else if (s.type === 'circle') {
+                const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+                const rx = Math.max(10, Math.abs(x1 - x0) / 2), ry = Math.max(10, Math.abs(y1 - y0) / 2);
+                const normDist = Math.hypot((px - cx) / rx, (py - cy) / ry);
+                hit = Math.abs(normDist - 1) < (threshold / Math.min(rx, ry));
+            }
+        } else if (pts.length === 1) {
+            hit = Math.hypot(px - pts[0].x * W, py - pts[0].y * H) < threshold;
+        } else {
+            for (let i = 0; i < pts.length - 1; i++) {
+                if (distPointToSeg(px, py, pts[i].x * W, pts[i].y * H, pts[i + 1].x * W, pts[i + 1].y * H) < threshold + (s.width || 4) / 2) {
+                    hit = true;
+                    break;
+                }
+            }
+        }
+
+        if (hit) {
+            bmLiveState.deletingIds.add(s.id);
+            if (!bmLiveState.redoStack[p]) bmLiveState.redoStack[p] = [];
+            const copy = { ...s };
+            delete copy.id;
+            bmLiveState.redoStack[p].push(copy);
+
+            db.collection("live_rooms").doc(bmLiveState.roomId).collection("strokes").doc(s.id).delete()
+                .finally(() => bmLiveState.deletingIds.delete(s.id));
+        }
+    }
+}
+
+// ---------------- CANVAS POINTER OLAYLARI ----------------
+function bindWbCanvasEvents() {
+    const canvas = document.getElementById('bm-wb-canvas');
+    if (!canvas) return;
+
+    const getNormPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+            x: Math.round(((e.clientX - rect.left) / rect.width) * 10000) / 10000,
+            y: Math.round(((e.clientY - rect.top) / rect.height) * 10000) / 10000
+        };
+    };
+
+    canvas.addEventListener('pointerdown', (e) => {
+        closeWbPopovers();
+        if (!bmLiveState.active) return;
+
+        // Lazer işaretçi
+        if (bmLiveState.tool === 'laser' && bmLiveState.isStaff) {
+            e.preventDefault();
+            canvas.setPointerCapture(e.pointerId);
+            bmLiveState.isDrawing = true;
+            emitLaserPoint(getNormPos(e));
+            return;
+        }
+
+        // Soru fotoğrafı taşıma
+        if (bmLiveState.tool === 'moveImage' && bmLiveState.isStaff) {
+            const curImg = getCurrentPageImg();
+            if (!curImg) return;
+            e.preventDefault();
+            canvas.setPointerCapture(e.pointerId);
+            const pt = getNormPos(e);
+            bmLiveState.dragImgState = { startPt: pt, origX: curImg.x ?? 0.03, origY: curImg.y ?? 0.04 };
+            return;
+        }
+
+        if (!canUserDrawOnWb()) return;
+        if (bmLiveState.penOnly && e.pointerType === 'touch') return; // Avuç içi koruması
+
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        const pt = getNormPos(e);
+
+        if (bmLiveState.tool === 'strokeEraser') {
+            bmLiveState.isDrawing = true;
+            tryStrokeEraseAt(pt);
+            return;
+        }
+
+        const isShape = ['line', 'dashed', 'arrow', 'rect', 'circle', 'triangle'].includes(bmLiveState.tool);
+        bmLiveState.isDrawing = true;
+        bmLiveState.currentStroke = {
+            uid: bmLiveState.myUid,
+            page: bmLiveState.viewPage,
+            type: bmLiveState.tool,
+            color: bmLiveState.tool === 'highlighter' ? '#facc15' : bmLiveState.color,
+            width: bmLiveState.tool === 'eraser' ? bmLiveState.eraserSize : (bmLiveState.tool === 'highlighter' ? 22 : bmLiveState.width),
+            points: isShape ? [pt, pt] : [pt]
+        };
+        renderWbCanvas();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+        if (!bmLiveState.active) return;
+
+        if (bmLiveState.dragImgState && bmLiveState.tool === 'moveImage') {
+            e.preventDefault();
+            const curImg = getCurrentPageImg();
+            if (!curImg) return;
+            const pt = getNormPos(e);
+            curImg.x = Math.max(-0.2, Math.min(0.85, bmLiveState.dragImgState.origX + (pt.x - bmLiveState.dragImgState.startPt.x)));
+            curImg.y = Math.max(-0.2, Math.min(0.85, bmLiveState.dragImgState.origY + (pt.y - bmLiveState.dragImgState.startPt.y)));
+            renderWbCanvas();
+            return;
+        }
+
+        if (!bmLiveState.isDrawing) return;
+        if (bmLiveState.tool === 'laser') {
+            e.preventDefault();
+            emitLaserPoint(getNormPos(e));
+            return;
+        }
+        if (bmLiveState.penOnly && e.pointerType === 'touch') return;
+        e.preventDefault();
+
+        const pt = getNormPos(e);
+        if (bmLiveState.tool === 'strokeEraser') {
+            tryStrokeEraseAt(pt);
+            return;
+        }
+
+        if (!bmLiveState.currentStroke) return;
+        const isShape = ['line', 'dashed', 'arrow', 'rect', 'circle', 'triangle'].includes(bmLiveState.currentStroke.type);
+        if (isShape) {
+            bmLiveState.currentStroke.points[1] = pt;
+            renderWbCanvas();
+        } else {
+            const pts = bmLiveState.currentStroke.points;
+            const last = pts[pts.length - 1];
+            if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 0.0022) {
+                pts.push(pt);
+                renderWbCanvas();
+            }
+        }
+    });
+
+    const finishPointer = () => {
+        if (bmLiveState.dragImgState) {
+            const curImg = getCurrentPageImg();
+            bmLiveState.dragImgState = null;
+            if (curImg && bmLiveState.isStaff && bmLiveState.roomId) {
+                db.collection("live_rooms").doc(bmLiveState.roomId)
+                    .collection("pages").doc(`page_${bmLiveState.viewPage}`)
+                    .update({ x: curImg.x, y: curImg.y }).catch(() => {});
+            }
+            return;
+        }
+
+        if (!bmLiveState.isDrawing) return;
+        bmLiveState.isDrawing = false;
+
+        if (!bmLiveState.currentStroke) return;
+        const strokeToSave = bmLiveState.currentStroke;
+        bmLiveState.currentStroke = null;
+
+        const isShape = ['line', 'dashed', 'arrow', 'rect', 'circle', 'triangle'].includes(strokeToSave.type);
+        if (isShape && strokeToSave.points.length >= 2) {
+            const d = Math.hypot(strokeToSave.points[1].x - strokeToSave.points[0].x, strokeToSave.points[1].y - strokeToSave.points[0].y);
+            if (d < 0.004) { renderWbCanvas(); return; }
+        }
+
+        bmLiveState.redoStack[strokeToSave.page] = [];
+        if (strokeToSave.points.length >= 1 && bmLiveState.roomId) {
+            db.collection("live_rooms").doc(bmLiveState.roomId).collection("strokes").add({
+                ...strokeToSave,
+                createdAt: Date.now()
+            }).catch(err => console.error("Çizim kaydı hatası:", err));
+        }
+    };
+
+    canvas.addEventListener('pointerup', finishPointer);
+    canvas.addEventListener('pointercancel', finishPointer);
+
+    // Bilgisayarda Ctrl+V ile ekran görüntüsünü doğrudan tahtaya yapıştır
+    window.addEventListener('paste', (e) => {
+        if (!bmLiveState.active || !bmLiveState.isStaff) return;
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const item of items) {
+            if (item.type.startsWith('image/')) {
+                const file = item.getAsFile();
+                if (file) processAndSetWbImageFile(file);
+                break;
+            }
+        }
+    });
+}
+
+// ---------------- ÇİZİM MOTORU (AYRI MÜREKKEP KATMANI İLE) ----------------
+function renderWbCanvas() {
+    const canvas = document.getElementById('bm-wb-canvas');
+    if (!canvas) return;
+    renderWbPageToCanvas(canvas, bmLiveState.viewPage, true);
+}
+
+function renderWbPageToCanvas(targetCanvas, pageNum, includeLiveEffects) {
+    const ctx = targetCanvas.getContext('2d');
+    const W = targetCanvas.width, H = targetCanvas.height;
+
+    // 1. Zemin (Kareli, Koordinat, Düz Beyaz, Koyu Tahta)
+    if (bmLiveState.bgMode === 'dark') {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, W, H);
+    } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        if (bmLiveState.bgMode === 'grid' || bmLiveState.bgMode === 'coord') {
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x <= W; x += 40) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+            for (let y = 0; y <= H; y += 40) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+            ctx.stroke();
+        }
+
+        if (bmLiveState.bgMode === 'coord') {
+            const cx = W / 2, cy = H / 2;
+            ctx.save();
+            ctx.strokeStyle = '#334155';
+            ctx.fillStyle = '#334155';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(40, cy); ctx.lineTo(W - 40, cy); // X ekseni
+            ctx.moveTo(cx, H - 40); ctx.lineTo(cx, 40); // Y ekseni
+            ctx.stroke();
+
+            // Ok uçları
+            ctx.beginPath();
+            ctx.moveTo(W - 35, cy); ctx.lineTo(W - 52, cy - 8); ctx.lineTo(W - 52, cy + 8); ctx.closePath(); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(cx, 35); ctx.lineTo(cx - 8, 52); ctx.lineTo(cx + 8, 52); ctx.closePath(); ctx.fill();
+
+            // Kısa çentikler & etiketler
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            for (let x = cx % 40; x < W - 50; x += 40) { if (x > 50) { ctx.moveTo(x, cy - 5); ctx.lineTo(x, cy + 5); } }
+            for (let y = cy % 40; y < H - 50; y += 40) { if (y > 50) { ctx.moveTo(cx - 5, y); ctx.lineTo(cx + 5, y); } }
+            ctx.stroke();
+
+            ctx.font = 'bold 22px sans-serif';
+            ctx.fillText('x', W - 38, cy + 28);
+            ctx.fillText('y', cx + 14, 48);
+            ctx.font = '18px sans-serif';
+            ctx.fillText('O', cx - 22, cy + 22);
+            ctx.restore();
+        }
+    }
+
+    // 2. Soru Fotoğrafı Katmanı (Silgiden etkilenmez!)
+    const pageImg = bmLiveState.pageImages[pageNum];
+    if (pageImg && pageImg.imgObj) {
+        const img = pageImg.imgObj;
+        const scaleFrac = pageImg.scale || 0.45;
+        const maxW = W * scaleFrac;
+        const maxH = H * scaleFrac * 1.25;
+        const fit = Math.min(maxW / img.width, maxH / img.height);
+        const dw = img.width * fit;
+        const dh = img.height * fit;
+        const dx = (pageImg.x ?? 0.03) * W;
+        const dy = (pageImg.y ?? 0.04) * H;
+        const rot = ((pageImg.rot || 0) * Math.PI) / 180;
+
+        ctx.save();
+        ctx.translate(dx + dw / 2, dy + dh / 2);
+        ctx.rotate(rot);
+        ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+        if (includeLiveEffects && bmLiveState.tool === 'moveImage' && bmLiveState.isStaff) {
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([10, 6]);
+            ctx.strokeRect(-dw / 2 - 4, -dh / 2 - 4, dw + 8, dh + 8);
+        }
+        ctx.restore();
+    }
+
+    // 3. Ayrı Mürekkep Katmanı (Hassas Silgi sadece burayı siler!)
+    const inkCtx = bmInkCanvas.getContext('2d');
+    inkCtx.clearRect(0, 0, W, H);
+
+    const pageStrokes = bmLiveState.strokes.filter(s => (s.page || 1) === pageNum);
+    const allStrokes = (includeLiveEffects && bmLiveState.currentStroke && bmLiveState.currentStroke.page === pageNum)
+        ? [...pageStrokes, bmLiveState.currentStroke]
+        : pageStrokes;
+
+    allStrokes.forEach(s => drawSingleWbStroke(inkCtx, s, W, H));
+    ctx.drawImage(bmInkCanvas, 0, 0);
+
+    // 4. Lazer İşaretçi Katmanı
+    if (includeLiveEffects && bmLiveState.laser && (Date.now() - bmLiveState.laser.t < 1500)) {
+        const lx = bmLiveState.laser.x * W;
+        const ly = bmLiveState.laser.y * H;
+        ctx.save();
+        const grad = ctx.createRadialGradient(lx, ly, 2, lx, ly, 24);
+        grad.addColorStop(0, 'rgba(239, 68, 68, 1)');
+        grad.addColorStop(0.4, 'rgba(239, 68, 68, 0.55)');
+        grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(lx, ly, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+function drawSingleWbStroke(ctx, s, W, H) {
+    const pts = s.points;
+    if (!pts || !pts.length) return;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = s.width || 3.8;
+
+    const strokeType = s.type || (s.highlighter ? 'highlighter' : 'pen');
+
+    if (strokeType === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
+    } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = (bmLiveState.bgMode === 'dark' && s.color === '#0f172a') ? '#f8fafc' : (s.color || '#0f172a');
+        ctx.globalAlpha = strokeType === 'highlighter' ? 0.35 : 1;
+    }
+
+    if (['line', 'dashed', 'arrow', 'rect', 'circle', 'triangle'].includes(strokeType) && pts.length >= 2) {
+        const x0 = pts[0].x * W, y0 = pts[0].y * H;
+        const x1 = pts[1].x * W, y1 = pts[1].y * H;
+        if (strokeType === 'dashed') ctx.setLineDash([16, 12]);
+
+        ctx.beginPath();
+        if (strokeType === 'line' || strokeType === 'dashed' || strokeType === 'arrow') {
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.stroke();
+            if (strokeType === 'arrow') {
+                const angle = Math.atan2(y1 - y0, x1 - x0);
+                const headLen = Math.max(16, (s.width || 4) * 4);
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x1 - headLen * Math.cos(angle - Math.PI / 6), y1 - headLen * Math.sin(angle - Math.PI / 6));
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x1 - headLen * Math.cos(angle + Math.PI / 6), y1 - headLen * Math.sin(angle + Math.PI / 6));
+                ctx.stroke();
+            }
+        } else if (strokeType === 'rect') {
+            ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+        } else if (strokeType === 'circle') {
+            const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+            const rx = Math.abs(x1 - x0) / 2, ry = Math.abs(y1 - y0) / 2;
+            ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+            ctx.stroke();
+        } else if (strokeType === 'triangle') {
+            ctx.moveTo((x0 + x1) / 2, y0);
+            ctx.lineTo(x0, y1);
+            ctx.lineTo(x1, y1);
+            ctx.closePath();
+            ctx.stroke();
+        }
+        ctx.restore();
+        return;
+    }
+
+    // Serbest çizim (Kalem, Fosforlu, Hassas Silgi)
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x * W, pts[0].y * H);
+    if (pts.length === 1) {
+        ctx.lineTo(pts[0].x * W + 0.1, pts[0].y * H + 0.1);
+    } else {
+        for (let i = 1; i < pts.length - 1; i++) {
+            const xc = ((pts[i].x + pts[i + 1].x) / 2) * W;
+            const yc = ((pts[i].y + pts[i + 1].y) / 2) * H;
+            ctx.quadraticCurveTo(pts[i].x * W, pts[i].y * H, xc, yc);
+        }
+        const last = pts[pts.length - 1];
+        ctx.lineTo(last.x * W, last.y * H);
+    }
+    ctx.stroke();
+    ctx.restore();
+}
+
 
 
  </script>
@@ -7341,6 +8907,212 @@ function adminDeleteSolution(id) {
         <img id="zoomed-image" src="" style="transform: scale(0.9); transition: transform 0.3s;" class="max-w-[95%] max-h-[90vh] object-contain rounded-2xl shadow-[0_0_40px_rgba(255,255,255,0.15)] cursor-zoom-out" onclick="closeImageModal()">
     </div>
     
+
+   
+
+<!-- BALMATH CANLI SINIF & GELİŞMİŞ MATEMATİK TAHTASI MODALI (PAKET 1) -->
+<div id="balmath-live-modal" class="hidden fixed inset-0 z-[9999] bg-slate-950 text-white flex flex-col select-none">
+
+    <!-- 1. Üst Kontrol Çubuğu (Ses, Kamera, Süre, Çıkış) -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-slate-900 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+            <span class="font-extrabold text-sm tracking-tight text-white">BM <span class="text-emerald-400">Canlı</span></span>
+            <span id="bm-live-status" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Hazırlanıyor...</span>
+            <span id="bm-live-timer" class="text-xs font-mono px-2 py-0.5 rounded-full bg-slate-800 text-emerald-300">00:00</span>
+            <span id="bm-live-count" class="text-[11px] px-2 py-0.5 rounded-full bg-blue-900/60 text-blue-200">1/3</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="bm-btn-mic" onclick="toggleBmMic()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">🎤 Açık</button>
+            <button type="button" id="bm-btn-cam" onclick="toggleBmCam()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">📷 Açık</button>
+            <button type="button" id="bm-btn-audioonly" onclick="toggleBmAudioOnly()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold" title="Zayıf internette kameraları kapatıp sadece ses + tahta kullanın">📶 Sadece Ses</button>
+            <button type="button" id="bm-btn-screen" onclick="toggleBmScreenShare()" class="hidden md:inline-flex px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">🖥️ Ekran</button>
+            <button type="button" id="bm-btn-toggle-videos" onclick="toggleBmVideosPanel()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold" title="Tahtayı büyütmek için kamera şeridini gizleyin">👁️ Kameraları Gizle</button>
+            <button type="button" onclick="closeBalMathLiveClass()" class="px-3 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-xs font-bold">Çık</button>
+        </div>
+    </div>
+
+    <!-- 2. Kompakt Katmanlı Araç Çubuğu -->
+    <div id="bm-wb-toolbar" class="relative flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 bg-slate-900/95 border-b border-slate-800 text-xs">
+
+        <!-- KALEM -->
+        <div class="relative">
+            <button type="button" id="bm-tool-pen" onclick="onWbToolClick('pen', 'bm-pop-pen')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-semibold flex items-center gap-1.5">
+                ✏️ Kalem <span id="bm-pen-dot" class="w-3 h-3 rounded-full border border-white inline-block" style="background:#0f172a;"></span>
+            </button>
+            <div id="bm-pop-pen" class="bm-wb-popover hidden absolute left-0 top-full mt-1.5 z-50 bg-slate-800 border border-slate-700 rounded-xl p-3 shadow-2xl w-60 space-y-2.5">
+                <div class="text-[11px] text-slate-400 font-semibold">Renk Seç</div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" onclick="setWbColor('#0f172a')" class="w-7 h-7 rounded-full bg-slate-950 border-2 border-white" title="Siyah"></button>
+                    <button type="button" onclick="setWbColor('#1d4ed8')" class="w-7 h-7 rounded-full bg-blue-700 border-2 border-slate-400" title="Lacivert"></button>
+                    <button type="button" onclick="setWbColor('#dc2626')" class="w-7 h-7 rounded-full bg-red-600 border-2 border-slate-400" title="Kırmızı"></button>
+                    <button type="button" onclick="setWbColor('#15803d')" class="w-7 h-7 rounded-full bg-green-700 border-2 border-slate-400" title="Yeşil"></button>
+                    <button type="button" onclick="setWbColor('#9333ea')" class="w-7 h-7 rounded-full bg-purple-600 border-2 border-slate-400" title="Mor"></button>
+                    <button type="button" onclick="setWbColor('#ea580c')" class="w-7 h-7 rounded-full bg-orange-600 border-2 border-slate-400" title="Turuncu"></button>
+                </div>
+                <div class="text-[11px] text-slate-400 font-semibold pt-1">Kalem Kalınlığı</div>
+                <div class="grid grid-cols-4 gap-1">
+                    <button type="button" onclick="setWbWidth(2.2)" class="py-1 rounded bg-slate-700 hover:bg-slate-600">Çok İnce</button>
+                    <button type="button" onclick="setWbWidth(3.8)" class="py-1 rounded bg-slate-700 hover:bg-slate-600">Normal</button>
+                    <button type="button" onclick="setWbWidth(6.5)" class="py-1 rounded bg-slate-700 hover:bg-slate-600">Kalın</button>
+                    <button type="button" onclick="setWbWidth(11)" class="py-1 rounded bg-slate-700 hover:bg-slate-600">Çok Kalın</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOSFORLU -->
+        <button type="button" id="bm-tool-highlighter" onclick="selectWbHighlighter()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-semibold">🖍️ Fosforlu</button>
+
+        <!-- ÇİFT SİLGİ MENÜSÜ -->
+        <div class="relative">
+            <button type="button" id="bm-tool-eraser" onclick="toggleWbPopover('bm-pop-eraser')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-semibold">🧽 Silgi ▾</button>
+            <div id="bm-pop-eraser" class="bm-wb-popover hidden absolute left-0 top-full mt-1.5 z-50 bg-slate-800 border border-slate-700 rounded-xl p-2.5 shadow-2xl w-56 space-y-2">
+                <button type="button" onclick="selectWbTool('eraser'); closeWbPopovers();" class="w-full text-left px-2.5 py-2 rounded-lg bg-slate-700/70 hover:bg-slate-600">
+                    <div class="font-bold">🧽 Hassas Silgi</div>
+                    <div class="text-[10px] text-slate-300">Sadece mürekkebi siler, soruya dokunmaz</div>
+                </button>
+                <div class="flex items-center gap-1 px-1">
+                    <span class="text-[10px] text-slate-400">Boyut:</span>
+                    <button type="button" onclick="setWbEraserSize(18)" class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-[11px]">Küçük</button>
+                    <button type="button" onclick="setWbEraserSize(34)" class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-[11px]">Orta</button>
+                    <button type="button" onclick="setWbEraserSize(60)" class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-[11px]">Büyük</button>
+                </div>
+                <button type="button" onclick="selectWbTool('strokeEraser'); closeWbPopovers();" class="w-full text-left px-2.5 py-2 rounded-lg bg-slate-700/70 hover:bg-slate-600">
+                    <div class="font-bold">⚡ Çizgi Silgisi (Dokun-Sil)</div>
+                    <div class="text-[10px] text-slate-300">Üstünden geçtiğin çizgi/şekli tek hamlede siler</div>
+                </button>
+                <button type="button" id="bm-btn-clear-page" onclick="clearWbCurrentPage(); closeWbPopovers();" class="hidden w-full text-left px-2.5 py-1.5 rounded-lg bg-red-900/70 hover:bg-red-800 font-semibold text-red-100">
+                    🗑️ Bu Sayfadaki Çizimleri Temizle
+                </button>
+            </div>
+        </div>
+
+        <!-- GEOMETRİ ŞEKİLLERİ -->
+        <div class="relative">
+            <button type="button" id="bm-tool-shape" onclick="toggleWbPopover('bm-pop-shape')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-semibold">📐 Şekil ▾</button>
+            <div id="bm-pop-shape" class="bm-wb-popover hidden absolute left-0 top-full mt-1.5 z-50 bg-slate-800 border border-slate-700 rounded-xl p-2 shadow-2xl w-52 grid grid-cols-2 gap-1.5">
+                <button type="button" onclick="selectWbShape('line')" class="px-2 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-left">📏 Düz Çizgi</button>
+                <button type="button" onclick="selectWbShape('dashed')" class="px-2 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-left">┄ Kesikli</button>
+                <button type="button" onclick="selectWbShape('arrow')" class="px-2 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-left">➡️ Ok</button>
+                <button type="button" onclick="selectWbShape('triangle')" class="px-2 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-left">🔺 Üçgen</button>
+                <button type="button" onclick="selectWbShape('rect')" class="px-2 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-left">▭ Dikdörtgen</button>
+                <button type="button" onclick="selectWbShape('circle')" class="px-2 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-left">⭕ Çember</button>
+            </div>
+        </div>
+
+        <!-- GERİ AL / İLERİ AL + AVUÇ İÇİ KORUMASI -->
+        <div class="flex items-center gap-1 pl-1 border-l border-slate-700">
+            <button type="button" onclick="undoWbStroke()" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700" title="Geri Al">↩️</button>
+            <button type="button" onclick="redoWbStroke()" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700" title="İleri Al">↪️</button>
+            <button type="button" id="bm-btn-penonly" onclick="toggleWbPenOnly()" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-semibold" title="Tablette avuç içi koruması">✒️ Sadece Kalem</button>
+        </div>
+
+        <!-- SADECE ÖĞRETMEN ARAÇLARI -->
+        <div id="bm-teacher-tools" class="hidden flex flex-wrap items-center gap-1.5 pl-1.5 border-l border-slate-700">
+            <!-- LAZER -->
+            <button type="button" id="bm-tool-laser" onclick="selectWbTool('laser'); closeWbPopovers();" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-semibold">🔴 Lazer</button>
+
+            <!-- ZEMİN MENÜSÜ -->
+            <div class="relative">
+                <button type="button" id="bm-btn-bgmenu" onclick="toggleWbPopover('bm-pop-bg')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-semibold">📄 Zemin ▾</button>
+                <div id="bm-pop-bg" class="bm-wb-popover hidden absolute left-0 top-full mt-1.5 z-50 bg-slate-800 border border-slate-700 rounded-xl p-2 shadow-2xl w-48 space-y-1">
+                    <button type="button" onclick="setWbBgMode('grid')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-700">▦ Kareli Defter</button>
+                    <button type="button" onclick="setWbBgMode('coord')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-700">➕ Koordinat Düzlemi</button>
+                    <button type="button" onclick="setWbBgMode('plain')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-700">⬜ Düz Beyaz</button>
+                    <button type="button" onclick="setWbBgMode('dark')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-700">⬛ Koyu Tahta</button>
+                </div>
+            </div>
+
+            <!-- SORU FOTOĞRAFI MENÜSÜ -->
+            <div class="relative">
+                <button type="button" id="bm-btn-qmenu" onclick="toggleWbPopover('bm-pop-q')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 font-semibold">🖼️ Soru ▾</button>
+                <div id="bm-pop-q" class="bm-wb-popover hidden absolute left-0 top-full mt-1.5 z-50 bg-slate-800 border border-slate-700 rounded-xl p-3 shadow-2xl w-64 space-y-2">
+                    <label class="block w-full text-center px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 cursor-pointer font-semibold">
+                        📁 Cihazdan Soru Yükle
+                        <input type="file" id="bm-wb-img-input" accept="image/*" class="hidden" onchange="uploadWbQuestionImage(event)">
+                    </label>
+                    <button type="button" onclick="openWbStudentQuestionPicker()" class="w-full px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 font-semibold">
+                        📥 Öğrenci Sorusu Çek
+                    </button>
+                    <div id="bm-q-controls" class="hidden pt-2 border-t border-slate-700 space-y-2">
+                        <div class="flex items-center justify-between text-[11px] text-slate-300">
+                            <span>Soru Boyutu</span>
+                            <span id="bm-q-scale-val">%45</span>
+                        </div>
+                        <input type="range" id="bm-q-scale-slider" min="20" max="90" value="45" oninput="previewWbQuestionScale(this.value)" onchange="commitWbQuestionScale(this.value)" class="w-full accent-indigo-500">
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" onclick="selectWbTool('moveImage'); closeWbPopovers();" class="px-2 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 font-semibold">✋ Taşı</button>
+                            <button type="button" onclick="rotateWbQuestionImage()" class="px-2 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 font-semibold">🔄 90° Çevir</button>
+                        </div>
+                        <button type="button" onclick="removeWbQuestionImage(); closeWbPopovers();" class="w-full px-2 py-1.5 rounded-lg bg-red-900/80 hover:bg-red-800 font-semibold">🗑️ Soruyu Kaldır</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ÖĞRENCİ KALEM KİLİDİ -->
+            <button type="button" id="bm-btn-student-draw" onclick="toggleStudentDrawPermission()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-semibold">🔒 Öğrenci Kalemi</button>
+        </div>
+
+        <!-- SAĞ TARAF: ÇOKLU SAYFA + KAYDET -->
+        <div class="ml-auto flex items-center gap-1.5">
+            <div class="flex items-center bg-slate-800 rounded-lg p-0.5">
+                <button type="button" onclick="changeWbPage(-1)" class="px-2 py-1 hover:bg-slate-700 rounded" title="Önceki Sayfa">◀</button>
+                <span id="bm-page-label" class="px-2 font-mono font-bold text-slate-200">1/1</span>
+                <button type="button" onclick="changeWbPage(1)" class="px-2 py-1 hover:bg-slate-700 rounded" title="Sonraki Sayfa">▶</button>
+                <button type="button" id="bm-btn-addpage" onclick="addWbPage()" class="hidden px-2 py-1 bg-emerald-700 hover:bg-emerald-600 rounded ml-0.5 font-bold" title="Yeni Sayfa Ekle">+</button>
+            </div>
+            <button type="button" id="bm-btn-follow" onclick="toggleWbFollowTeacher()" class="hidden px-2 py-1.5 rounded-lg bg-emerald-800 text-emerald-100 font-semibold" title="Öğretmen sayfa değiştirince otomatik takip et">🔗 Takip</button>
+
+            <!-- KAYDET MENÜSÜ -->
+            <div class="relative">
+                <button type="button" onclick="toggleWbPopover('bm-pop-export')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 font-semibold">💾 Kaydet ▾</button>
+                <div id="bm-pop-export" class="bm-wb-popover hidden absolute right-0 top-full mt-1.5 z-50 bg-slate-800 border border-slate-700 rounded-xl p-2 shadow-2xl w-48 space-y-1">
+                    <button type="button" onclick="downloadWbImage(); closeWbPopovers();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-700 font-semibold">🖼️ Bu Sayfa (PNG)</button>
+                    <button type="button" onclick="exportWbAllPagesPdf(); closeWbPopovers();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-700 font-semibold">📑 Tüm Sayfalar (PDF)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Ana Alan: Matematik Tahtası + Gizlenebilir Video Şeridi -->
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        <!-- Canlı Matematik Tahtası -->
+        <div id="bm-wb-container" class="flex-1 bg-slate-900 flex items-center justify-center p-1.5 sm:p-2 overflow-hidden relative">
+            <canvas id="bm-wb-canvas" width="1600" height="1000"
+                style="touch-action: none; aspect-ratio: 16 / 10;"
+                class="max-w-full max-h-full bg-white rounded-xl shadow-2xl cursor-crosshair"></canvas>
+
+            <div id="bm-wb-lock-banner" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-slate-900/85 text-xs text-slate-200 pointer-events-none border border-slate-700">
+                👀 İzleme Modu (Öğretmen kalem izni verince yazabilirsiniz)
+            </div>
+            <div id="bm-wb-hint-banner" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-blue-600/95 text-xs text-white font-semibold shadow-lg flex items-center gap-2">
+                <span id="bm-wb-hint-text">✋ Soruyu sürükleyip konumlandırın</span>
+                <button type="button" onclick="selectWbTool('pen')" class="px-2 py-0.5 rounded bg-white text-blue-700 font-bold">Kaleme Dön</button>
+            </div>
+        </div>
+
+        <!-- Gizlenebilir Video Şeridi (1–3 Kişi) -->
+        <div id="bm-videos-panel" class="h-32 lg:h-auto lg:w-60 bg-slate-950 border-t lg:border-t-0 lg:border-l border-slate-800 p-2 flex flex-row lg:flex-col gap-2 overflow-x-auto lg:overflow-y-auto">
+            <div class="relative flex-shrink-0 w-40 lg:w-full h-full lg:h-36 bg-slate-900 rounded-xl overflow-hidden border border-slate-700">
+                <video id="bm-local-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                <span id="bm-local-label" class="absolute bottom-1 left-1.5 text-[11px] bg-black/65 px-2 py-0.5 rounded">Sen</span>
+            </div>
+            <div id="bm-remote-videos" class="contents"></div>
+        </div>
+    </div>
+
+    <!-- Öğrenci Sorusu Seçme Alt Penceresi -->
+    <div id="bm-qpicker-modal" class="hidden fixed inset-0 z-[10000] bg-black/70 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+                <h4 class="font-bold text-sm sm:text-base">📥 Öğrenci Sorularından Tahtaya Çek</h4>
+                <button type="button" onclick="closeWbStudentQuestionPicker()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">Kapat ✕</button>
+            </div>
+            <div id="bm-qpicker-list" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+        </div>
+    </div>
+</div>
+
     
     </body>
 </html>
