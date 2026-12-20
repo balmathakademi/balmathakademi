@@ -1,0 +1,118 @@
+ body {
+     font-family: 'Inter', sans-serif;
+     background-color: #f8fafc;
+     -webkit-font-smoothing: antialiased;
+ }
+ .fade-in { animation: fadeIn 0.4s ease-in-out forwards; }
+ @keyframes fadeIn {
+     from { opacity: 0; transform: translateY(15px); }
+     to { opacity: 1; transform: translateY(0); }
+ }
+ .slide-down { animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+ @keyframes slideDown {
+     from { opacity: 0; transform: translateY(-15px); height: 0; }
+     to { opacity: 1; transform: translateY(0); height: auto; }
+ }
+ .video-container {
+     position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;
+     border-radius: 0.75rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+     background-color: #000;
+     transition: all 0.4s ease;
+ }
+ 
+ .video-container:hover {
+     transform: scale(1.02);
+     z-index: 50;
+     box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+ }
+
+ .video-container iframe {
+     position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: auto;
+ }
+ 
+ ::-webkit-scrollbar { width: 8px; height: 8px; }
+ ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+ ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+ ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+ 
+ .hide-scrollbar::-webkit-scrollbar { display: none; }
+ .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+ 
+ .chat-bubble-student {
+     background-color: #dcf8c6; border-radius: 15px 15px 0 15px; color: #166534;
+ }
+ .chat-bubble-admin {
+     background-color: #ffffff; border-radius: 15px 15px 15px 0; border: 1px solid #e2e8f0; color: #1e293b;
+ }
+
+
+
+#watermark {
+     position: fixed;
+     top: 0; left: 0; width: 100vw; height: 100vh;
+     pointer-events: none; z-index: 9998; opacity: 0.03;
+     display: flex; flex-wrap: wrap; justify-content: space-around; align-items: center;
+     text-align: center; color: #000; font-size: 2rem; font-weight: 900; user-select: none;
+ }
+
+ #image-zoom-modal {
+     z-index: 999999 !important;
+ }
+
+ @media print {
+     .no-print { display: none !important; }
+ }
+
+
+
+ /* CANLI TAHTA TABLET KALEM & UZUN BASMA KORUMASI */
+ #balmath-live-modal,
+ #bm-wb-container,
+ #bm-wb-canvas {
+     -webkit-user-select: none !important;
+     -moz-user-select: none !important;
+     user-select: none !important;
+     -webkit-touch-callout: none !important;
+     -webkit-tap-highlight-color: transparent;
+     -webkit-user-drag: none;
+ }
+ #bm-wb-container,
+ #bm-wb-canvas {
+     touch-action: none !important;
+     overscroll-behavior: none;
+ }
+
+
+
+ /* CANLI DERS: KAMERA BÜYÜTME / TAHTA KÜÇÜLTME (SWAP MODU) */
+ #bm-wb-container.bm-spotlight-active #bm-wb-canvas {
+     position: absolute !important;
+     bottom: 14px !important;
+     right: 14px !important;
+     width: 220px !important;
+     height: auto !important;
+     max-width: 38vw !important;
+     max-height: 28vh !important;
+     transform: none !important;
+     z-index: 27 !important;
+     border: 2px solid #10b981 !important;
+     border-radius: 0.75rem !important;
+     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65) !important;
+     cursor: pointer !important;
+     transition: all 0.25s ease !important;
+ }
+ #bm-wb-container.bm-spotlight-active #bm-wb-mini-hit {
+     display: flex !important;
+     width: 220px;
+     max-width: 38vw;
+     max-height: 28vh;
+ }
+
+
+ .brand-title-main {
+    font-weight: 800; /* BalMath kalınlığı (300-900) */
+}
+
+.brand-title-sub {
+    font-weight: 600; /* Akademi kalınlığı (300-900) */
+}
