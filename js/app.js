@@ -2,6 +2,98 @@ const CONFIG = {
             adminEmail: "furkanballi0@gmail.com"
         };
 
+        const TRIAL_DURATION_DAYS = 3;
+        const TRIAL_MAX_QUESTIONS = 3;
+
+        function getStudentTrialQuestionUsage() {
+            if (!loggedInStudent) return 0;
+            const pendingCount = Array.isArray(sysQuestions)
+                ? sysQuestions.filter(q => q.studentId === loggedInStudent.id).length
+                : 0;
+            const solvedCount = Array.isArray(sysStudentSolutions) ? sysStudentSolutions.length : 0;
+            return pendingCount + solvedCount;
+        }
+
+        function updateStudentTrialBanner() {
+            const trialBanner = document.getElementById('student-trial-banner');
+            const trialText = document.getElementById('student-trial-remaining-text');
+            const quotaText = document.getElementById('student-trial-quota-text');
+            if (!trialBanner || !trialText) return;
+
+            if (loggedInStudent && loggedInStudent.isTrial && loggedInStudent.trialExpiresAt) {
+                const remDays = Math.max(1, Math.ceil((loggedInStudent.trialExpiresAt - Date.now()) / (24 * 60 * 60 * 1000)));
+                const usedQs = getStudentTrialQuestionUsage();
+                const leftQs = Math.max(0, TRIAL_MAX_QUESTIONS - usedQs);
+
+                trialText.innerText = `Ücretsiz deneme sürenizin bitmesine ${remDays} gün kaldı.`;
+                if (quotaText) {
+                    quotaText.innerText = leftQs > 0
+                        ? `Kalan örnek soru hakkın: ${leftQs} / ${TRIAL_MAX_QUESTIONS} · Sessiz Kütüphane ve Deneme Analizi açıktır.`
+                        : `${TRIAL_MAX_QUESTIONS} örnek soru hakkın doldu · VIP üyelikle sınırsız soru çözümüne geçebilirsin.`;
+                }
+                trialBanner.classList.remove('hidden');
+            } else {
+                trialBanner.classList.add('hidden');
+            }
+        }
+
+        function openVipUpgradeWhatsApp() {
+            const match = (document.getElementById('floating-wa-btn')?.href || '').match(/wa\.me\/(\d+)/);
+            const phone = match ? match[1] : '';
+            const name = loggedInStudent?.name || 'Öğrenci';
+            const grade = loggedInStudent?.grade ? ` (${loggedInStudent.grade})` : '';
+            const email = loggedInStudent?.email ? `\nE-posta: ${loggedInStudent.email}` : '';
+
+            const msg = `Merhaba Furkan Hocam, BalMath Akademi 3 günlük deneme hesabımı inceledim. Tam VIP üyeliğe geçmek ve paket/ödeme bilgisi almak istiyorum.\n\nÖğrenci: ${name}${grade}${email}`;
+
+            if (!phone) {
+                navigateTo('contact');
+                return;
+            }
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function toIsoDateLocal(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatIsoDateToTr(isoDate) {
+            if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
+            const [y, m, d] = isoDate.split('-');
+            return `${d}.${m}.${y}`;
+        }
+
+        function getDaysUntilIsoDate(isoDate) {
+            if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return null;
+            const [y, m, d] = isoDate.split('-').map(Number);
+            const target = new Date(y, m - 1, d);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            return Math.round((target.getTime() - today.getTime()) / (24 * 60 * 60 * 1000));
+        }
+
+        function extendEditMembershipDays(days = 30) {
+            const input = document.getElementById('edit-std-membership-end');
+            if (!input) return;
+
+            let baseDate = new Date();
+            baseDate.setHours(0, 0, 0, 0);
+
+            if (input.value && /^\d{4}-\d{2}-\d{2}$/.test(input.value)) {
+                const [y, m, d] = input.value.split('-').map(Number);
+                const parsed = new Date(y, m - 1, d);
+                if (parsed.getTime() > baseDate.getTime()) {
+                    baseDate = parsed;
+                }
+            }
+
+            baseDate.setDate(baseDate.getDate() + days);
+            input.value = toIsoDateLocal(baseDate);
+        }
+
         const firebaseConfig = {
             apiKey: "AIzaSyCGHLVcxSfsI69K5a1c2L5X2FEOw-qzoIA",
             authDomain: "balmath-5d98b.firebaseapp.com",
@@ -176,7 +268,7 @@ const db = firebase.firestore();
 
                         const updatedStudent = { id: doc.id, ...doc.data() };
                         if (updatedStudent.isTrial && updatedStudent.trialExpiresAt && Date.now() > updatedStudent.trialExpiresAt) {
-                            alert("7 günlük ücretsiz deneme süreniz dolmuştur. VIP üyeliğe geçmek için iletişim formundan bize ulaşabilirsiniz.");
+                            alert("3 günlük ücretsiz deneme süreniz dolmuştur. VIP üyeliğe geçmek için iletişim formundan bize ulaşabilirsiniz.");
                             logout(true).then(() => navigateTo('contact'));
                             return;
                         }
@@ -193,17 +285,7 @@ const db = firebase.firestore();
                         if (pkgEl) pkgEl.innerText = loggedInStudent.package || '';
                         if (avatarEl) avatarEl.innerText = (loggedInStudent.name || 'Ö').trim().charAt(0).toUpperCase();
 
-                        const trialBanner = document.getElementById('student-trial-banner');
-                        const trialText = document.getElementById('student-trial-remaining-text');
-                        if (trialBanner && trialText) {
-                            if (loggedInStudent.isTrial && loggedInStudent.trialExpiresAt) {
-                                const remDays = Math.max(1, Math.ceil((loggedInStudent.trialExpiresAt - Date.now()) / (24 * 60 * 60 * 1000)));
-                                trialText.innerText = `Ücretsiz deneme sürenizin bitmesine ${remDays} gün kaldı.`;
-                                trialBanner.classList.remove('hidden');
-                            } else {
-                                trialBanner.classList.add('hidden');
-                            }
-                        }
+                        updateStudentTrialBanner();
 
                         // Paket sekmelerini canlı güncelle
                         const pkg = loggedInStudent.package || "";
@@ -491,6 +573,16 @@ const db = firebase.firestore();
         event.preventDefault();
         if (!loggedInStudent) return;
 
+        if (loggedInStudent.isTrial) {
+            const usedQs = getStudentTrialQuestionUsage();
+            if (usedQs >= TRIAL_MAX_QUESTIONS) {
+                if (confirm(`3 günlük ücretsiz deneme hesabınızda ${TRIAL_MAX_QUESTIONS} adet örnek soru çözüm hakkınızı kullandınız.\n\nSınırsız soru çözümü ve VIP üyelik için WhatsApp'tan iletişime geçmek ister misiniz?`)) {
+                    openVipUpgradeWhatsApp();
+                }
+                return;
+            }
+        }
+
         const btn = document.getElementById('btn-upload-q');
         if (btn.disabled || btn.getAttribute('data-loading') === 'true') return;
 
@@ -594,6 +686,7 @@ const db = firebase.firestore();
             
             const myPending = sysQuestions.filter(q => q.studentId === loggedInStudent.id && q.status === 'bekliyor');
             if (typeof updateStudentDashboardStats === 'function') updateStudentDashboardStats();
+if (typeof updateStudentTrialBanner === 'function') updateStudentTrialBanner();
             if(myPending.length === 0) { list.innerHTML = '<p class="text-sm text-gray-500">Şu an çözüm bekleyen sorunuz bulunmuyor.</p>'; return; }
             
             let html = '';
@@ -1401,6 +1494,11 @@ function markContactRead(id) {
             document.getElementById('edit-std-parent-phone').value = student.parentPhone || '';
             document.getElementById('edit-std-parent-email').value = student.parentEmail || '';
 
+            const memEndEl = document.getElementById('edit-std-membership-end');
+            const payNoteEl = document.getElementById('edit-std-payment-note');
+            if (memEndEl) memEndEl.value = student.membershipExpiresAt || '';
+            if (payNoteEl) payNoteEl.value = student.paymentNote || '';
+
             syncSelectOptions('new-std-grade', 'edit-std-grade', student.grade || '');
             syncSelectOptions('new-std-package', 'edit-std-package', student.package || '');
             syncSelectOptions('new-std-math-teacher', 'edit-std-math-teacher', student.mathTeacherId || '');
@@ -1410,7 +1508,7 @@ function markContactRead(id) {
             const trialInfo = document.getElementById('edit-std-trial-info');
             if (trialBox && trialInfo) {
                 if (student.isTrial) {
-                    let infoText = "Bu hesap şu an 7 günlük deneme modunda.";
+                    let infoText = `Bu hesap şu an ${TRIAL_DURATION_DAYS} günlük deneme modunda.`;
                     if (student.trialExpiresAt) {
                         const remMs = student.trialExpiresAt - Date.now();
                         const remDays = Math.ceil(remMs / (24 * 60 * 60 * 1000));
@@ -1432,60 +1530,66 @@ function markContactRead(id) {
             document.getElementById('edit-student-modal')?.classList.add('hidden');
         }
 
-       function saveEditedStudent(event) {
-    event.preventDefault();
-    const id = document.getElementById('edit-std-id').value;
-    const name = document.getElementById('edit-std-name').value.trim();
-    const studentPhone = document.getElementById('edit-std-phone').value.trim();
-    const parentPhone = document.getElementById('edit-std-parent-phone').value.trim();
-    const parentEmail = document.getElementById('edit-std-parent-email').value.trim().toLowerCase();
-    const grade = document.getElementById('edit-std-grade').value;
-    const packageType = document.getElementById('edit-std-package').value;
-    const mathTeacherId = document.getElementById('edit-std-math-teacher').value;
-    const coachId = document.getElementById('edit-std-coach').value;
+        function saveEditedStudent(event) {
+            event.preventDefault();
+            const id = document.getElementById('edit-std-id').value;
+            const name = document.getElementById('edit-std-name').value.trim();
+            const studentPhone = document.getElementById('edit-std-phone').value.trim();
+            const parentPhone = document.getElementById('edit-std-parent-phone').value.trim();
+            const parentEmail = document.getElementById('edit-std-parent-email').value.trim().toLowerCase();
+            const grade = document.getElementById('edit-std-grade').value;
+            const packageType = document.getElementById('edit-std-package').value;
+            const mathTeacherId = document.getElementById('edit-std-math-teacher').value;
+            const coachId = document.getElementById('edit-std-coach').value;
+            const membershipExpiresAt = (document.getElementById('edit-std-membership-end')?.value || '').trim();
+            const paymentNote = (document.getElementById('edit-std-payment-note')?.value || '').trim();
 
-    if (!mathTeacherId && !coachId) {
-        alert("Uyarı: Öğrenciye en az bir Matematik Hocası veya Eğitim Koçu atamalısınız!");
-        return;
-    }
+            if (!mathTeacherId && !coachId) {
+                alert("Uyarı: Öğrenciye en az bir Matematik Hocası veya Eğitim Koçu atamalısınız!");
+                return;
+            }
 
-    const btn = document.getElementById('btn-save-edit-std');
-    if (btn) { btn.disabled = true; btn.innerText = "Kaydediliyor..."; }
+            const btn = document.getElementById('btn-save-edit-std');
+            if (btn) { btn.disabled = true; btn.innerText = "Kaydediliyor..."; }
 
-   const isStillTrial = packageType.toLowerCase().includes("deneme");
-    const updateData = {
-        name,
-        studentPhone,
-        parentPhone,
-        parentEmail,
-        grade,
-        package: packageType,
-        mathTeacherId,
-        coachId
-    };
+            const isStillTrial = packageType.toLowerCase().includes("deneme");
+            const updateData = {
+                name,
+                studentPhone,
+                parentPhone,
+                parentEmail,
+                grade,
+                package: packageType,
+                mathTeacherId,
+                coachId,
+                membershipExpiresAt: membershipExpiresAt || firebase.firestore.FieldValue.delete(),
+                paymentNote: paymentNote || firebase.firestore.FieldValue.delete()
+            };
 
-    if (!isStillTrial) {
-        updateData.isTrial = false;
-        updateData.trialExpiresAt = firebase.firestore.FieldValue.delete();
-    }
+            if (!isStillTrial) {
+                updateData.isTrial = false;
+                updateData.trialExpiresAt = firebase.firestore.FieldValue.delete();
+            }
 
-    db.collection("students").doc(id).update(updateData).then(() => {
-        alert(`${name} bilgileri başarıyla güncellendi.`);
-        closeEditStudentModal();
-    }).catch(err => {
-        console.error("Öğrenci güncelleme hatası:", err);
-        alert("Güncelleme sırasında bir hata oluştu.");
-    }).finally(() => {
-        if (btn) { btn.disabled = false; btn.innerText = "💾 Değişiklikleri Kaydet"; }
-    });
-}
+            db.collection("students").doc(id).update(updateData).then(() => {
+                alert(`${name} bilgileri başarıyla güncellendi.`);
+                closeEditStudentModal();
+            }).catch(err => {
+                console.error("Öğrenci güncelleme hatası:", err);
+                alert("Güncelleme sırasında bir hata oluştu.");
+            }).finally(() => {
+                if (btn) { btn.disabled = false; btn.innerText = "💾 Değişiklikleri Kaydet"; }
+            });
+        }
 
-       function upgradeTrialToVip() {
+        function upgradeTrialToVip() {
             const id = document.getElementById('edit-std-id').value;
             const name = document.getElementById('edit-std-name').value.trim();
             let selectedPkg = document.getElementById('edit-std-package').value;
             const mathTeacherId = document.getElementById('edit-std-math-teacher').value;
             const coachId = document.getElementById('edit-std-coach').value;
+            let membershipExpiresAt = (document.getElementById('edit-std-membership-end')?.value || '').trim();
+            const paymentNote = (document.getElementById('edit-std-payment-note')?.value || '').trim();
 
             if (!mathTeacherId && !coachId) {
                 alert("Tam üyeliğe geçirmeden önce en az bir Matematik Hocası veya Eğitim Koçu seçmelisiniz.");
@@ -1496,16 +1600,27 @@ function markContactRead(id) {
                 selectedPkg = "Full VIP (Mat + Koçluk)";
             }
 
-            if (!confirm(`${name} adlı öğrenciyi deneme modundan çıkarıp "${selectedPkg}" paketiyle tam üyeliğe yükseltmek istiyor musunuz?`)) return;
+            // Bitiş tarihi seçilmediyse otomatik bugünden +30 gün tanımla
+            if (!membershipExpiresAt) {
+                const plus30 = new Date();
+                plus30.setDate(plus30.getDate() + 30);
+                membershipExpiresAt = toIsoDateLocal(plus30);
+            }
 
-            db.collection("students").doc(id).update({
+            if (!confirm(`${name} adlı öğrenciyi deneme modundan çıkarıp "${selectedPkg}" paketiyle tam üyeliğe yükseltmek istiyor musunuz?\n\nÜyelik Bitiş Tarihi: ${formatIsoDateToTr(membershipExpiresAt)}`)) return;
+
+            const updatePayload = {
                 isTrial: false,
                 trialExpiresAt: firebase.firestore.FieldValue.delete(),
                 package: selectedPkg,
                 mathTeacherId,
-                coachId
-            }).then(() => {
-                alert(`Tebrikler! ${name} artık tam üye olarak güncellendi.`);
+                coachId,
+                membershipExpiresAt
+            };
+            if (paymentNote) updatePayload.paymentNote = paymentNote;
+
+            db.collection("students").doc(id).update(updatePayload).then(() => {
+                alert(`Tebrikler! ${name} tam üye olarak güncellendi (Bitiş: ${formatIsoDateToTr(membershipExpiresAt)}).`);
                 closeEditStudentModal();
             }).catch(err => {
                 console.error("VIP yükseltme hatası:", err);
@@ -1748,6 +1863,16 @@ function markContactRead(id) {
                                         ? `<span class="bg-amber-100 text-amber-800 border border-amber-300 px-3 py-1 rounded-lg text-xs font-extrabold block w-max mb-2">⏳ Deneme: ${remDays} gün kaldı</span>`
                                         : `<span class="bg-red-100 text-red-700 border border-red-300 px-3 py-1 rounded-lg text-xs font-extrabold block w-max mb-2">⛔ Deneme Süresi Doldu</span>`;
                                 })() : ''}
+                                ${!s.isTrial && s.membershipExpiresAt ? (() => {
+                                    const remDays = getDaysUntilIsoDate(s.membershipExpiresAt);
+                                    const trDate = formatIsoDateToTr(s.membershipExpiresAt);
+                                    if (remDays === null) return '';
+                                    if (remDays < 0) return `<span class="bg-red-100 text-red-700 border border-red-300 px-3 py-1 rounded-lg text-xs font-extrabold block w-max mb-1.5">⛔ Üyelik Doldu (${trDate})</span>`;
+                                    if (remDays === 0) return `<span class="bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1 rounded-lg text-xs font-extrabold block w-max mb-1.5">⚠️ Yenileme Bugün (${trDate})</span>`;
+                                    if (remDays <= 5) return `<span class="bg-amber-50 text-amber-800 border border-amber-300 px-3 py-1 rounded-lg text-xs font-extrabold block w-max mb-1.5">⚠️ Yenileme: ${remDays} gün (${trDate})</span>`;
+                                    return `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-lg text-xs font-bold block w-max mb-1.5">📅 Bitiş: ${trDate} (${remDays} gün)</span>`;
+                                })() : ''}
+                                ${s.paymentNote ? `<div class="text-[11px] font-semibold text-gray-500 mb-1.5">💳 ${escapeHtml(s.paymentNote)}</div>` : ''}
 <div class="mt-1.5 flex items-center gap-2 flex-wrap">
     <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">🔒 Auth Korumalı</span>
     <button type="button" onclick="sendPasswordReset('${escapeJsStr(s.email)}')" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer">Şifre Sıfırla</button>
@@ -2223,18 +2348,7 @@ async function completeFirstLogin() {
             document.getElementById('student-package-display').innerText = loggedInStudent.package;
             document.getElementById('student-avatar').innerText = loggedInStudent.name.trim().charAt(0).toUpperCase();
 
-            const trialBanner = document.getElementById('student-trial-banner');
-            const trialText = document.getElementById('student-trial-remaining-text');
-            if (trialBanner && trialText) {
-                if (loggedInStudent.isTrial && loggedInStudent.trialExpiresAt) {
-                    const remMs = loggedInStudent.trialExpiresAt - Date.now();
-                    const remDays = Math.max(1, Math.ceil(remMs / (24 * 60 * 60 * 1000)));
-                    trialText.innerText = `Ücretsiz deneme sürenizin bitmesine ${remDays} gün kaldı.`;
-                    trialBanner.classList.remove('hidden');
-                } else {
-                    trialBanner.classList.add('hidden');
-                }
-            }
+            updateStudentTrialBanner();
 
             renderStudentChatTargets(); // Açılır menüyü pakete göre yükler
 
@@ -2555,6 +2669,7 @@ let onlyReviewSolutions = false;
             }
 
             if (typeof updateStudentDashboardStats === 'function') updateStudentDashboardStats();
+            if (typeof updateStudentTrialBanner === 'function') updateStudentTrialBanner();
 
             const getDiffBadge = (difficulty, pulseVip) => {
                 if (!difficulty) return '';
@@ -3092,7 +3207,7 @@ async function checkSession() {
                 if (st.isTrial && st.trialExpiresAt && Date.now() > st.trialExpiresAt) {
                     clearSessionFlags();
                     await auth.signOut().catch(() => {});
-                    alert("7 günlük ücretsiz deneme süreniz dolmuştur. VIP üyeliğe geçmek için iletişim formundan bize ulaşabilirsiniz.");
+                    alert("3 günlük ücretsiz deneme süreniz dolmuştur. VIP üyeliğe geçmek için iletişim formundan bize ulaşabilirsiniz.");
                     navigateTo('contact');
                     return;
                 }
@@ -3279,7 +3394,7 @@ async function handleLogin(event) {
 
             if (student.isTrial && student.trialExpiresAt && Date.now() > student.trialExpiresAt) {
                 await auth.signOut();
-                alert("7 günlük ücretsiz deneme süreniz dolmuştur. VIP üyeliğe geçmek için iletişim formundan bize ulaşabilirsiniz.");
+                alert("3 günlük ücretsiz deneme süreniz dolmuştur. VIP üyeliğe geçmek için iletişim formundan bize ulaşabilirsiniz.");
                 navigateTo('contact');
                 resetLoginBtn();
                 return;
@@ -4762,8 +4877,9 @@ function adminDeleteSolution(id) {
         const cred = await auth.createUserWithEmailAndPassword(email, password);
         const uid = cred.user.uid;
 
-        const now = Date.now();
-        const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+       
+       const now = Date.now();
+        const trialDurationMs = TRIAL_DURATION_DAYS * 24 * 60 * 60 * 1000;
 
         await db.collection("students").doc(uid).set({
             name: name,
@@ -4773,7 +4889,7 @@ function adminDeleteSolution(id) {
             studentPhone: "",
             parentPhone: "",
             grade: grade,
-            package: "Full VIP (7 Günlük Deneme)",
+            package: `Full VIP (${TRIAL_DURATION_DAYS} Günlük Deneme)`,
             mathTeacherId: "furkan_admin",
             coachId: "furkan_admin",
             deleted: false,
@@ -4781,12 +4897,12 @@ function adminDeleteSolution(id) {
             createdAt: new Date().toISOString(),
             isFirstLogin: false,
             isTrial: true,
-            trialExpiresAt: now + sevenDaysMs
+            trialExpiresAt: now + trialDurationMs
         });
 
         await auth.signOut();
 
-        alert("Tebrikler! 7 günlük ücretsiz deneme hesabınız oluşturuldu. Şimdi belirlediğiniz e-posta ve şifre ile giriş yapabilirsiniz.");
+        alert(`Tebrikler! ${TRIAL_DURATION_DAYS} günlük ücretsiz deneme hesabınız oluşturuldu. Şimdi belirlediğiniz e-posta ve şifre ile giriş yapabilirsiniz.`);
         event.target.reset();
 
         navigateTo('login');
