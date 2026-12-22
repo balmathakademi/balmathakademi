@@ -228,7 +228,7 @@ function startStudyRoomListener() {
         renderStudyRoomViews();
     }, (err) => {
         console.error("Sessiz kütüphane okuma hatası:", err);
-        if (err && err.code === 'permission-denied' && !studyRoomState.permAlerted) {
+       if (err && err.code === 'permission-denied' && auth.currentUser && !studyRoomState.permAlerted) {
             studyRoomState.permAlerted = true;
             alert("Sessiz Kütüphane yetki hatası: Firebase Console → Firestore Rules kısmına 'study_room' kuralını ekleyip Publish (Yayınla) yapmanız gerekiyor.");
         }
@@ -238,6 +238,7 @@ function startStudyRoomListener() {
         activeUnsubscribes.push(() => {
             try { unsub(); } catch (_) {}
             studyRoomState.listenerStarted = false;
+            studyRoomState.permAlerted = false;
             if (studyRoomState.heartbeatTimer) { clearInterval(studyRoomState.heartbeatTimer); studyRoomState.heartbeatTimer = null; }
             if (studyRoomState.uiTickTimer) { clearInterval(studyRoomState.uiTickTimer); studyRoomState.uiTickTimer = null; }
             setStudyAmbientSound('off');
@@ -838,12 +839,7 @@ function updateMyLibraryMiniTimer() {
                 }
 
 
-                // Oturum açıldığında dinleyiciyi otomatik başlat
-                if (typeof auth !== 'undefined' && auth && typeof auth.onAuthStateChanged === 'function') {
-                    auth.onAuthStateChanged((u) => {
-                        if (u) startStudyRoomListener();
-                    });
-                }
+                
 
                 window.addEventListener('beforeunload', () => {
                     if (studyRoomState.inRoom && auth.currentUser) {
@@ -1182,8 +1178,4 @@ function updateMyLibraryMiniTimer() {
                         });
                     }
 
-                    if (typeof auth !== 'undefined' && auth && typeof auth.onAuthStateChanged === 'function') {
-                        auth.onAuthStateChanged((u) => {
-                            if (u) startStudyChatListeners();
-                        });
-                    }
+                   

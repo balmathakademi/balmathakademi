@@ -53,6 +53,13 @@ const CONFIG = {
             window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
         }
 
+        function blockTrialVipFeature(featureName) {
+            const msg = `${featureName} özelliği yalnızca tam VIP üyelerimiz içindir.\n\n3 günlük deneme sürecinde ${TRIAL_MAX_QUESTIONS} örnek soru çözümü, Sessiz Kütüphane, Odak Sayacı ve Deneme Analizi açıktır.\n\nVIP üyeliğe geçmek için WhatsApp'tan iletişime geçmek ister misiniz?`;
+            if (confirm(msg)) {
+                openVipUpgradeWhatsApp();
+            }
+        }
+
         function toIsoDateLocal(dateObj) {
             const y = dateObj.getFullYear();
             const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -108,6 +115,32 @@ const CONFIG = {
 const auth = firebase.auth();
 const db = firebase.firestore();
         emailjs.init("0dbj7plv8MULZfLHH"); 
+        const EMAILJS_SERVICE_ID = "default_service";
+        const EMAILJS_TEMPLATE_ID = "template_d8ah6w5";
+        const SITE_URL = "https://balmathakademi.github.io/balmathakademi/";
+
+        function sendBalMathEmail({ toEmail, toName, fromName, subject, message }) {
+            const cleanEmail = String(toEmail || "").trim().toLowerCase();
+            if (!cleanEmail || !cleanEmail.includes("@")) return Promise.resolve(false);
+            if (typeof emailjs === "undefined") {
+                console.warn("EmailJS kütüphanesi yüklenemedi.");
+                return Promise.resolve(false);
+            }
+
+            return emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                to_email: cleanEmail,
+                to_name: toName || "BalMath Kullanıcısı",
+                from_name: fromName || "BalMath Akademi",
+                subject: subject || "BalMath Akademi Bilgilendirme",
+                message: message || ""
+            }).then((res) => {
+                console.info("Mail gönderildi:", cleanEmail, res.status);
+                return true;
+            }).catch((err) => {
+                console.error("Mail gönderim hatası:", cleanEmail, err);
+                return false;
+            });
+        }
 
         let sysStudents = []; let sysAppointments = []; let sysMessages = []; let sysTeachers = []; 
         let sysStudentSolutions = []; let sysQuestions = [];
@@ -629,26 +662,30 @@ const db = firebase.firestore();
                     clientTimestamp: Date.now(),
                     timestamp: firebase.firestore.FieldValue.serverTimestamp()
                 }).then(() => {
-                    try {
-                        let targetEmail = CONFIG.adminEmail;
-                        let targetName = "Furkan Hoca";
-                        if (loggedInStudent.mathTeacherId && loggedInStudent.mathTeacherId !== "furkan_admin") {
-                            const assignedTeacher = sysTeachers.find(t => t.id === loggedInStudent.mathTeacherId);
-                            if (assignedTeacher && assignedTeacher.email) {
-                                targetEmail = assignedTeacher.email;
-                                targetName = assignedTeacher.name;
-                            }
+                   let targetEmail = CONFIG.adminEmail;
+                    let targetName = "Furkan Hoca";
+                    if (loggedInStudent.mathTeacherId && loggedInStudent.mathTeacherId !== "furkan_admin") {
+                        const assignedTeacher = sysTeachers.find(t => t.id === loggedInStudent.mathTeacherId);
+                        if (assignedTeacher && assignedTeacher.email) {
+                            targetEmail = assignedTeacher.email;
+                            targetName = assignedTeacher.name;
                         }
-                        const noteLine = noteText ? `\nÖğrenci Notu: "${noteText}"` : '';
-                        emailjs.send("default_service", "template_d8ah6w5", {
-                            to_name: targetName,
-                            from_name: loggedInStudent.name,
-                            message: loggedInStudent.name + " adlı öğrenciniz panele yeni bir soru yükledi. Çözüm bekleyenler havuzunu kontrol edebilirsiniz." + noteLine,
-                            to_email: targetEmail
-                        });
-                    } catch (mailError) {
-                        console.warn("Mail bildirim hatası:", mailError);
                     }
+
+                    const gradeTag = loggedInStudent.grade ? ` (${loggedInStudent.grade})` : "";
+                    const trialTag = loggedInStudent.isTrial ? " [3 Günlük Deneme]" : "";
+                    const noteLine = noteText ? `\nÖğrenci Notu: "${noteText}"` : "";
+
+                    sendBalMathEmail({
+                        toEmail: targetEmail,
+                        toName: targetName,
+                        fromName: loggedInStudent.name,
+                        subject: `Yeni Soru Geldi: ${loggedInStudent.name} (Soru ${nextNum})`,
+                        message:
+                            `Merhaba ${targetName},\n\n` +
+                            `${loggedInStudent.name}${gradeTag}${trialTag} panele yeni bir soru yükledi (Soru ${nextNum}).${noteLine}\n\n` +
+                            `Çözüm bekleyenler havuzunu açmak için:`
+                    });
 
                     alert("Mükemmel! Soru başarıyla panele düştü.");
                     try {
@@ -1087,26 +1124,51 @@ if (typeof updateStudentTrialBanner === 'function') updateStudentTrialBanner();
        function submitContactForm(event) {
             event.preventDefault();
             const lastSubmit = localStorage.getItem('balmath_form_time');
-            if(lastSubmit && Date.now() - parseInt(lastSubmit) < 300000) {
+            if (lastSubmit && Date.now() - parseInt(lastSubmit) < 300000) {
                 alert("Güvenlik Uyarısı: Sistemimizi spam saldırılarından korumak için, yeni bir form göndermek üzere lütfen 5 dakika bekleyiniz."); return;
             }
 
+            const role = document.getElementById('contact-role') ? document.getElementById('contact-role').value : 'Belirtilmedi';
+            const name = document.getElementById('contact-name').value.trim();
+            const email = document.getElementById('contact-email').value.trim().toLowerCase();
+            const phone = document.getElementById('contact-phone').value.trim();
+            const subject = document.getElementById('contact-subject').value;
+            const text = document.getElementById('contact-message').value.trim();
+
             const btn = document.getElementById('btn-submit-contact');
             btn.innerText = "İletiliyor..."; btn.disabled = true;
+
             db.collection("messages").add({
                 type: "contact",
-                role: document.getElementById('contact-role') ? document.getElementById('contact-role').value : 'Belirtilmedi',
-                name: document.getElementById('contact-name').value.trim(),
-                email: document.getElementById('contact-email').value.trim().toLowerCase(),
-                phone: document.getElementById('contact-phone').value.trim(),
-                subject: document.getElementById('contact-subject').value,
-                text: document.getElementById('contact-message').value.trim(),
-                status: 'unread', timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                role,
+                name,
+                email,
+                phone,
+                subject,
+                text,
+                status: 'unread',
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
             })
             .then(() => {
-                localStorage.setItem('balmath_form_time', Date.now()); 
+                localStorage.setItem('balmath_form_time', Date.now());
+
+                sendBalMathEmail({
+                    toEmail: CONFIG.adminEmail,
+                    toName: "Furkan Hoca",
+                    fromName: name,
+                    subject: `Yeni Ön Görüşme Talebi: ${name} (${role})`,
+                    message:
+                        `Merhaba Furkan Hocam,\n\n` +
+                        `Web sitesindeki iletişim formundan yeni bir talep geldi:\n\n` +
+                        `Ad Soyad: ${name} (${role})\n` +
+                        `Telefon: ${phone || "Belirtilmedi"}\n` +
+                        `E-posta: ${email}\n` +
+                        `Konu: ${subject}\n\n` +
+                        `Mesaj:\n${text}`
+                });
+
                 alert("Talebiniz Furkan Hoca'ya başarıyla iletildi. En kısa sürede size dönüş yapılacaktır.");
-                document.getElementById('contactForm').reset(); isFormDirty=false;
+                document.getElementById('contactForm').reset(); isFormDirty = false;
                 btn.innerText = "Ön Görüşme Talebini Gönder"; btn.disabled = false;
             })
             .catch((err) => {
@@ -1620,6 +1682,21 @@ function markContactRead(id) {
             if (paymentNote) updatePayload.paymentNote = paymentNote;
 
             db.collection("students").doc(id).update(updatePayload).then(() => {
+                const upgradedStudent = sysStudents.find(s => s.id === id);
+                if (upgradedStudent && upgradedStudent.email) {
+                    const trEndDate = formatIsoDateToTr(membershipExpiresAt);
+                    sendBalMathEmail({
+                        toEmail: upgradedStudent.email,
+                        toName: name,
+                        fromName: "BalMath Akademi",
+                        subject: `VIP Üyeliğin Aktif Edildi! - BalMath Akademi`,
+                        message:
+                            `Merhaba ${name},\n\n` +
+                            `BalMath Akademi ailesine hoş geldin! Hesabın "${selectedPkg}" paketiyle tam VIP üyeliğe yükseltildi.\n\n` +
+                            `Aktif Dönem Bitiş Tarihi: ${trEndDate}\n\n` +
+                            `Mevcut e-posta ve şifrenle paneline giriş yaparak tüm özelliklerden sınırsız yararlanabilirsin. Başarılar dileriz!`
+                    });
+                }
                 alert(`Tebrikler! ${name} tam üye olarak güncellendi (Bitiş: ${formatIsoDateToTr(membershipExpiresAt)}).`);
                 closeEditStudentModal();
             }).catch(err => {
@@ -2145,23 +2222,42 @@ function fillSolutionForm(studentId, questionId, questionTitle, studentName) {
                 }
             })
            .then(() => {
-                // YENİ EKLENEN: ÖĞRENCİYE VE VELİYE E-POSTA BİLDİRİMİ GÖNDERME MOTORU
+                // ÖĞRENCİYE VE (VARSA) VELİYE AYRI AYRI GÜVENLİ E-POSTA BİLDİRİMİ
                 const isSilent = document.getElementById('silent-upload-sol') && document.getElementById('silent-upload-sol').checked;
-                
-                if (!isSilent && student && student.email) {
-                    try {
-                        // Eğer veli maili de varsa, ikisine birden gönderir
-                        let toEmails = student.email;
-                        if (student.parentEmail) toEmails += "," + student.parentEmail;
-                        
-                        emailjs.send("default_service", "template_d8ah6w5", {
-                            to_name: student.name,
-                            from_name: "BalMath Akademi",
-                            message: "Merhaba " + student.name + ", gönderdiğin sorunun çözümü hocan tarafından panele yüklendi! Öğrenci paneline girip 'Soru Çözümleri' sekmesinden hemen izleyebilirsin.",
-                            to_email: toEmails
+
+                if (!isSilent && student) {
+                    const topicText = userSubject ? userSubject : `Soru ${targetNum}`;
+                    const diffText = difficulty ? ` (${difficulty})` : "";
+
+                    const studentMsg =
+                        `Merhaba ${student.name},\n\n` +
+                        `Gönderdiğin "${topicText}"${diffText} sorunun video çözümü hocan tarafından panele yüklendi!\n\n` +
+                        `Öğrenci paneline giriş yapıp "Yeni Gelen Çözümler" sekmesinden hemen izleyebilirsin:\n${SITE_URL}\n\n` +
+                        `İyi çalışmalar,\nBalMath Akademi`;
+
+                    if (student.email) {
+                        sendBalMathEmail({
+                            toEmail: student.email,
+                            toName: student.name,
+                            fromName: "BalMath Akademi",
+                            subject: `Sorunun Çözüldü: ${topicText}`,
+                            message: studentMsg
                         });
-                    } catch(mailError) {
-                        console.warn("Mail bildirim hatası:", mailError);
+                    }
+
+                    const pEmail = (student.parentEmail || "").trim().toLowerCase();
+                    const sEmail = (student.email || "").trim().toLowerCase();
+                    if (pEmail && pEmail !== sEmail) {
+                        sendBalMathEmail({
+                            toEmail: pEmail,
+                            toName: `${student.name} Velisi`,
+                            fromName: "BalMath Akademi",
+                            subject: `${student.name} - Yeni Soru Çözümü Yüklendi`,
+                            message:
+                                `Merhaba,\n\n` +
+                                `${student.name} adlı öğrencimizin gönderdiği "${topicText}"${diffText} sorusunun video çözümü sisteme yüklendi. Öğrencimiz panelindeki "Yeni Gelen Çözümler" sekmesinden izleyebilir.\n\n` +
+                                `BalMath Akademi`
+                        });
                     }
                 }
 
@@ -3064,6 +3160,16 @@ let onlyReviewSolutions = false;
 
       // ==================== ÖĞRENCİ PANELİ SEKME VE RENK DEĞİŞTİRİCİ ====================
         function switchPanelTab(tabId) {
+            if (loggedInStudent && loggedInStudent.isTrial) {
+                if (tabId === 'panel-live') {
+                    blockTrialVipFeature('Canlı Ders');
+                    return;
+                }
+                if (tabId === 'panel-calendar') {
+                    blockTrialVipFeature('Ders Randevusu');
+                    return;
+                }
+            }
             // 1. İçerikleri gizle ve sadece seçileni göster
             document.querySelectorAll('#student-panel .panel-content').forEach(c => c.classList.add('hidden'));
             const targetPanel = document.getElementById(tabId);
@@ -4052,15 +4158,24 @@ window.lastSelectedBranchStudent = null;
         let countdownInterval = null;
 
         function startVIPCountdown() {
-            if(!loggedInStudent) return;
-            
+            if (!loggedInStudent) return;
+
             const container = document.getElementById('vip-countdown-container');
+            if (loggedInStudent.isTrial) {
+                if (countdownInterval) clearInterval(countdownInterval);
+                if (container) container.classList.add('hidden');
+                return;
+            }
+
             const titleEl = document.getElementById('countdown-lesson-title');
             const hoursEl = document.getElementById('cd-hours');
             const minutesEl = document.getElementById('cd-minutes');
             const secondsEl = document.getElementById('cd-seconds');
             const btnEl = document.getElementById('btn-enter-live-cd');
             
+            
+            
+
             if(countdownInterval) clearInterval(countdownInterval);
             
             // Öğrencinin aktif derslerini bul
@@ -4406,16 +4521,24 @@ window.lastSelectedBranchStudent = null;
             }
             if (!selectedAptId) return;
 
+            if (loggedInStudent.isTrial) {
+                blockTrialVipFeature('Ders Randevusu');
+                return;
+            }
+
             const studentUid = authUser.uid;
             const aptRef = db.collection("appointments").doc(selectedAptId);
             const confirmBtn = document.getElementById('confirm-appointment-btn');
             confirmBtn.innerText = "Kontrol Ediliyor...";
             confirmBtn.disabled = true;
 
+            let bookedAptData = null;
+
             db.runTransaction((transaction) => {
                 return transaction.get(aptRef).then((aptDoc) => {
                     if (!aptDoc.exists) throw new Error("Randevu silinmiş veya artık mevcut değil.");
                     const aptData = aptDoc.data();
+                    bookedAptData = aptData;
 
                     const currentBooked = Number(aptData.booked) || 0;
                     const capacity = Number(aptData.capacity) || 1;
@@ -4430,6 +4553,32 @@ window.lastSelectedBranchStudent = null;
                     transaction.update(aptRef, { booked: newBooked, attendees: newAttendees });
                 });
             }).then(() => {
+
+                if (bookedAptData) {
+                    let targetEmail = CONFIG.adminEmail;
+                    let targetName = "Furkan Hoca";
+                    if (bookedAptData.teacherId && bookedAptData.teacherId !== "furkan_admin") {
+                        const tObj = sysTeachers.find(t => t.id === bookedAptData.teacherId);
+                        if (tObj && tObj.email) {
+                            targetEmail = tObj.email;
+                            targetName = tObj.name;
+                        }
+                    }
+                    const dateLabel = bookedAptData.year ? `${bookedAptData.date} ${bookedAptData.year}` : (bookedAptData.date || "");
+                    sendBalMathEmail({
+                        toEmail: targetEmail,
+                        toName: targetName,
+                        fromName: loggedInStudent.name,
+                        subject: `Yeni Ders Randevusu: ${loggedInStudent.name} (${dateLabel} ${bookedAptData.time || ""})`,
+                        message:
+                            `Merhaba ${targetName},\n\n` +
+                            `${loggedInStudent.name} (${loggedInStudent.grade || "Öğrenci"}) takvimden yeni bir ders randevusu aldı:\n\n` +
+                            `Ders Türü: ${bookedAptData.type || "Ders"}\n` +
+                            `Tarih / Saat: ${dateLabel} - ${bookedAptData.time || ""}\n\n` +
+                            `Randevu detaylarını panelden kontrol edebilirsin.`
+                    });
+                }
+
                 alert("Harika! Randevunuz başarıyla kaydedildi.");
                 resetTimeSelection();
                 switchPanelTab('panel-dashboard');
@@ -4451,8 +4600,14 @@ window.lastSelectedBranchStudent = null;
 
 
        function openLiveClassStudent() {
+
             if (!loggedInStudent) {
                 alert("Canlı derse katılmak için önce giriş yapmalısınız.");
+                return;
+            }
+
+            if (loggedInStudent.isTrial) {
+                blockTrialVipFeature('Canlı Ders');
                 return;
             }
 
@@ -4853,77 +5008,118 @@ function adminDeleteSolution(id) {
         };
 
 
-        // ================= 7 GÜNLÜK ÜCRETSİZ DENEME KAYIT MOTORU =================
-       async function registerTrialStudent(event) {
-    event.preventDefault();
+      // ================= 3 GÜNLÜK ÜCRETSİZ DENEME KAYIT MOTORU =================
+        async function registerTrialStudent(event) {
+            event.preventDefault();
 
-    const name = document.getElementById('trial-reg-name').value.trim();
-    const grade = document.getElementById('trial-reg-grade').value;
-    const rawEmail = document.getElementById('trial-reg-email').value.trim();
-    const email = rawEmail.toLowerCase();
-    const password = document.getElementById('trial-reg-password').value.trim();
-    const btn = document.getElementById('btn-trial-reg-submit');
+            const name = document.getElementById('trial-reg-name').value.trim();
+            const grade = document.getElementById('trial-reg-grade').value;
+            const rawEmail = document.getElementById('trial-reg-email').value.trim();
+            const email = rawEmail.toLowerCase();
+            const password = document.getElementById('trial-reg-password').value.trim();
+            const btn = document.getElementById('btn-trial-reg-submit');
 
-    if (!name || !email || password.length < 6) {
-        alert("Lütfen tüm alanları eksiksiz doldurun ve en az 6 karakterli bir şifre belirleyin.");
-        return;
-    }
+            if (!name || !email || password.length < 6) {
+                alert("Lütfen tüm alanları eksiksiz doldurun ve en az 6 karakterli bir şifre belirleyin.");
+                return;
+            }
 
-    btn.disabled = true;
-    btn.innerText = "Hesap Oluşturuluyor...";
+            btn.disabled = true;
+            btn.innerText = "Hesap Oluşturuluyor...";
 
-    try {
-        await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
-        const cred = await auth.createUserWithEmailAndPassword(email, password);
-        const uid = cred.user.uid;
+            // Aynı tarayıcıda açık bir oturum varsa önce temizle (study_room yetki uyarısını önler)
+            if (auth.currentUser || loggedInStudent || loggedInTeacher || isFounderAdmin) {
+                await logout(true);
+            }
 
-       
-       const now = Date.now();
-        const trialDurationMs = TRIAL_DURATION_DAYS * 24 * 60 * 60 * 1000;
+            let createdUser = null;
 
-        await db.collection("students").doc(uid).set({
-            name: name,
-            email: email,
-            authUid: uid,
-            parentEmail: "",
-            studentPhone: "",
-            parentPhone: "",
-            grade: grade,
-            package: `Full VIP (${TRIAL_DURATION_DAYS} Günlük Deneme)`,
-            mathTeacherId: "furkan_admin",
-            coachId: "furkan_admin",
-            deleted: false,
-            totalQs: 0,
-            createdAt: new Date().toISOString(),
-            isFirstLogin: false,
-            isTrial: true,
-            trialExpiresAt: now + trialDurationMs
-        });
+            try {
+                await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+                const cred = await auth.createUserWithEmailAndPassword(email, password);
+                createdUser = cred.user;
+                const uid = createdUser.uid;
 
-        await auth.signOut();
+                const now = Date.now();
+                const trialDurationMs = TRIAL_DURATION_DAYS * 24 * 60 * 60 * 1000;
 
-        alert(`Tebrikler! ${TRIAL_DURATION_DAYS} günlük ücretsiz deneme hesabınız oluşturuldu. Şimdi belirlediğiniz e-posta ve şifre ile giriş yapabilirsiniz.`);
-        event.target.reset();
+                await db.collection("students").doc(uid).set({
+                    name: name,
+                    email: email,
+                    authUid: uid,
+                    parentEmail: "",
+                    studentPhone: "",
+                    parentPhone: "",
+                    grade: grade,
+                    package: `Full VIP (${TRIAL_DURATION_DAYS} Günlük Deneme)`,
+                    mathTeacherId: "furkan_admin",
+                    coachId: "furkan_admin",
+                    deleted: false,
+                    totalQs: 0,
+                    createdAt: new Date().toISOString(),
+                    isFirstLogin: false,
+                    isTrial: true,
+                    trialExpiresAt: now + trialDurationMs
+                });
 
-        navigateTo('login');
-        const loginEmailInput = document.getElementById('login-username');
-        if (loginEmailInput) loginEmailInput.value = email;
-    } catch (err) {
-        console.error("Deneme kayıt hatası:", err);
-        if (err.code === 'auth/email-already-in-use') {
-            alert("Bu e-posta adresi sistemde zaten kayıtlı. Lütfen giriş ekranından giriş yapın veya farklı bir e-posta kullanın.");
-        } else if (err.code === 'auth/invalid-email') {
-            alert("Lütfen geçerli bir e-posta adresi girin.");
-        } else if (err.code === 'auth/weak-password') {
-            alert("Şifreniz en az 6 karakter olmalıdır.");
-        } else {
-            alert("Kayıt sırasında bir bağlantı hatası oluştu. Lütfen tekrar deneyin.");
+                await auth.signOut();
+
+                // 1) Kurucuya yeni deneme öğrencisi bildirimi
+                sendBalMathEmail({
+                    toEmail: CONFIG.adminEmail,
+                    toName: "Furkan Hoca",
+                    fromName: name,
+                    subject: `Yeni Deneme Kaydı: ${name} (${grade})`,
+                    message:
+                        `Merhaba Furkan Hocam,\n\n` +
+                        `Sisteme yeni bir ${TRIAL_DURATION_DAYS} günlük ücretsiz deneme öğrencisi kaydoldu:\n\n` +
+                        `Öğrenci: ${name}\n` +
+                        `Sınıf: ${grade}\n` +
+                        `E-posta: ${email}\n\n` +
+                        `Öğrenci listesinden hesabını görüntüleyebilirsin.`
+                });
+
+                // 2) Öğrenciye "Hoş Geldin" maili
+                sendBalMathEmail({
+                    toEmail: email,
+                    toName: name,
+                    fromName: "BalMath Akademi",
+                    subject: `BalMath Akademi'ye Hoş Geldin, ${name}!`,
+                    message:
+                        `Merhaba ${name},\n\n` +
+                        `${TRIAL_DURATION_DAYS} günlük ücretsiz deneme hesabın başarıyla oluşturuldu!\n\n` +
+                        `Deneme süren boyunca panelinde şunları hemen kullanabilirsin:\n` +
+                        `• ${TRIAL_MAX_QUESTIONS} adet örnek video soru çözümü\n` +
+                        `• Sessiz Kütüphane ve Odak Sayacı\n` +
+                        `• Genel & Branş Deneme Net Analizi\n\n` +
+                        `Kayıt olduğun e-posta ve şifrenle aşağıdaki butondan hemen giriş yapabilirsin. İyi çalışmalar!`
+                });
+
+                alert(`Tebrikler! ${TRIAL_DURATION_DAYS} günlük ücretsiz deneme hesabınız oluşturuldu. Şimdi belirlediğiniz e-posta ve şifre ile giriş yapabilirsiniz.`);
+                event.target.reset();
+
+                navigateTo('login');
+                const loginEmailInput = document.getElementById('login-username');
+                if (loginEmailInput) loginEmailInput.value = email;
+            } catch (err) {
+                console.error("Deneme kayıt hatası:", err);
+                if (createdUser) {
+                    try { await createdUser.delete(); } catch (_) {}
+                }
+                if (err.code === 'auth/email-already-in-use') {
+                    alert("Bu e-posta adresi sistemde zaten kayıtlı. Lütfen giriş ekranından giriş yapın veya farklı bir e-posta kullanın.");
+                } else if (err.code === 'auth/invalid-email') {
+                    alert("Lütfen geçerli bir e-posta adresi girin.");
+                } else if (err.code === 'auth/weak-password') {
+                    alert("Şifreniz en az 6 karakter olmalıdır.");
+                } else {
+                    alert("Kayıt sırasında bir bağlantı hatası oluştu. Lütfen tekrar deneyin.");
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Hesabı Oluştur ve Giriş Ekranına Git";
+            }
         }
-    } finally {
-        btn.disabled = false;
-        btn.innerText = "Hesabı Oluştur ve Giriş Ekranına Git";
-    }
-}
 
 
        
@@ -5027,7 +5223,7 @@ function adminDeleteSolution(id) {
                 const introText = diff > 0
                     ? `${currentNet} netten ${targetNet} nete çıkmak için haftada ~${weeklyQuestions} soru hedefiyle ilerleyebilirsin.`
                     : `${currentNet} net seviyeni koruyup hız ve istikrarını artırmak için haftada ~${weeklyQuestions} soru hedefiyle ilerleyebilirsin.`;
-                sumEl.textContent = `${introText} ${chosen.base} ${rhythmMap[rhythm] || ''} ${stuckMap[stuck] || ''} ilk 7 günde paneli test edebilirsin.`;
+                sumEl.textContent = `${introText} ${chosen.base} ${rhythmMap[rhythm] || ''} ${stuckMap[stuck] || ''} ilk 3 günde paneli test edebilirsin.`;
             }
         }
 
